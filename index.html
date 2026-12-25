@@ -13,10 +13,171 @@ body {
     color: #172a20;
 }
 </style>
+<style>
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.year-month {
+  background: rgba(255,255,255,0.94);
+  border: 1px solid #d9e4dc;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.year-month h3 {
+  text-align: center;
+  color: #172a20;
+}
+
+.year-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 2px;
+}
+
+.year-days span {
+  text-align: center;
+  font-size: 11px;
+  color: #172a20;
+}
+
+.year-days .day {
+  min-height: 28px;
+  padding: 3px 0;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+@media (max-width: 700px) {
+  .year-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+
+  .year-month {
+    padding: 6px;
+  }
+}
+</style>
+
 </head><body><header><h1>PB 140 · Schichtkalender</h1><p>Drahtzug · Vorarbeiter · Arbeitszeit</p></header><main>
 <section id="kalenderTab"><div class="card"><div class="row spread"><button id="prev" aria-label="Vorheriger Monat">◀</button><h2 id="monthLabel" style="margin:0"></h2><button id="next" aria-label="Nächster Monat">▶</button></div><div class="week"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div id="days" class="grid"></div><p class="muted">Rot: Feiertag · farbige Tage: Schicht · •: Termin</p></div><div class="card"><h2 id="dateLabel"></h2><div id="holidayName" class="notice hidden"></div><label for="art">Tagesbuchung</label><select id="art"><option value="">Keine Buchung</option><option value="F">Frühschicht (F)</option><option value="M">Mittagschicht (M)</option><option value="N">Nachtschicht (N)</option><option value="U">Urlaub (U)</option><option value="NF">Nachtfreischicht (NF)</option><option value="R35">R35</option><option value="BS">Beschäftigungssicherung (BS)</option><option value="K">Krankheit (K)</option><option value="FR">Freizeit (FR)</option></select><div class="two"><div><label for="br">BR-Mehrzeit (HH:MM)</label><input id="br" value="00:00" inputmode="numeric"></div><div><label for="fr">Freizeit genommen (HH:MM)</label><input id="fr" value="00:00" inputmode="numeric"></div></div><div class="row" style="margin-top:13px"><button class="primary" id="saveDay">Tagesbuchung speichern</button><button class="danger" id="deleteDay">Löschen</button></div><h3>Zusätzliche Termine</h3><div id="terms"></div><label for="cat">Kategorie</label><select id="cat"><option>BR</option><option>GBR</option><option>KBR</option><option>Schulung</option><option>Persönlich</option><option>Sonstiges</option></select><label for="title">Bezeichnung</label><input id="title" placeholder="z. B. BR-Sitzung"><label><input id="allday" type="checkbox" style="width:auto"> Ganztägig</label><div class="two" id="timeFields"><div><label for="start">Beginn</label><input type="time" id="start" value="09:00"></div><div><label for="end">Ende</label><input type="time" id="end" value="12:00"></div></div><label for="note">Notiz</label><textarea id="note" rows="3"></textarea><div class="row" style="margin-top:12px"><button class="primary" id="saveTerm">Termin speichern</button><button id="cancelEdit" class="hidden">Bearbeiten abbrechen</button></div><p id="message" class="muted" role="status" aria-live="polite"></p></div></section>
+<section id="yearTab" class="hidden">
+  <div class="card">
+    <div class="row spread">
+      <button id="yearPrev">◀</button>
+      <h2>Jahresübersicht <span id="yearLabel"></span></h2>
+      <button id="yearNext">▶</button>
+    </div>
+    <p class="muted">
+      Tippe auf einen Tag, um ihn im Kalender zu öffnen.
+    </p>
+    <div id="yearGrid" class="year-grid"></div>
+  </div>
+</section>
 <section id="statTab" class="hidden"><div class="card"><h2>Jahresstatistik</h2><div class="row"><button id="statPrev">◀</button><strong id="statYear"></strong><button id="statNext">▶</button></div><div id="stats"></div></div></section>
 <section id="backupTab" class="hidden"><div class="card"><h2>Datensicherung und Export</h2><p>Die Daten werden zunächst <strong>nur in diesem Browser auf diesem Gerät</strong> gespeichert. Es gibt noch keine iCloud-Synchronisierung.</p><div class="row"><button class="primary" id="jsonExport">JSON-Sicherung herunterladen</button><button id="csvExport">CSV für Excel herunterladen</button></div><h3>JSON-Sicherung importieren</h3><input id="jsonImport" type="file" accept=".json,application/json"><p class="fine">Ein Import ersetzt Buchungen, Termine und gespeicherte Einstellungen in dieser Web-App. Erstelle vorher eine Sicherung. SwiftUI-Backups mit den Feldern buchungen, termine und einstellungen können eingelesen werden.</p><p id="backupStatus" role="status" aria-live="polite"></p><h3>Hinweise</h3><p class="fine">Safari kann lokale Daten bei Website-Datenbereinigung verlieren. Sichere regelmäßig JSON auf dem QNAP oder in Dateien. Diese einzelne HTML-Datei ist eine Offline-Testversion; für geräteübergreifende Synchronisierung benötigen wir später einen sicheren, dauerhaft erreichbaren Dienst.</p></div></section>
-</main><nav class="tabs" aria-label="Bereiche"><button class="active" data-tab="kalenderTab">Kalender</button><button data-tab="statTab">Statistik</button><button data-tab="backupTab">Sicherung</button></nav><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),storeKey='PB140_WEB_V1';let data={buchungen:{},termine:[],einstellungen:{}},selected=new Date(2027,0,1),year=2027,month=0,editId=null,statYear=2027;try{const saved=JSON.parse(localStorage.getItem(storeKey)||'null');if(saved&&typeof saved==='object'){data.buchungen=saved.buchungen||{};data.termine=Array.isArray(saved.termine)?saved.termine:[];data.einstellungen=saved.einstellungen||{}}}catch(e){alert('Gespeicherte Daten konnten nicht geladen werden. Bitte erst eine Sicherung prüfen.')}const key=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,selectedKey=()=>key(selected.getFullYear(),selected.getMonth()+1,selected.getDate()),persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(data));return true}catch(e){alert('Speichern fehlgeschlagen: '+e.message);return false}},fmt=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}),minutes=s=>{if(!/^\d{1,2}:\d{2}$/.test(s))return null;let [h,m]=s.split(':').map(Number);return h<=24&&m<60&&(h!==24||m===0)?h*60+m:null},clock=n=>`${String(Math.floor((n||0)/60)).padStart(2,'0')}:${String((n||0)%60).padStart(2,'0')}`;function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7)%7,m=Math.floor((a+11*h+22*l)/451),v=h+l-7*m+114;return new Date(Date.UTC(y,Math.floor(v/31)-1,v%31+1))}function holidays(y){let o={};const put=(m,d,n)=>o[key(y,m,d)]=n;[[1,1,'Neujahr'],[5,1,'Tag der Arbeit'],[8,15,'Mariä Himmelfahrt'],[10,3,'Tag der Deutschen Einheit'],[11,1,'Allerheiligen'],[12,25,'1. Weihnachtstag'],[12,26,'2. Weihnachtstag']].forEach(x=>put(...x));let e=easter(y);[[-2,'Karfreitag'],[1,'Ostermontag'],[39,'Christi Himmelfahrt'],[50,'Pfingstmontag'],[60,'Fronleichnam']].forEach(([n,label])=>{let d=new Date(e);d.setUTCDate(d.getUTCDate()+n);put(d.getUTCMonth()+1,d.getUTCDate(),label)});return o}function safeText(el,t){el.textContent=t}function render(){safeText($('monthLabel'),new Date(year,month,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}));let days=$('days');days.replaceChildren();let first=(new Date(year,month,1).getDay()+6)%7,n=new Date(year,month+1,0).getDate(),hs=holidays(year);for(let i=0;i<first;i++){let s=document.createElement('span');days.append(s)}for(let d=1;d<=n;d++){let k=key(year,month+1,d),b=document.createElement('button');b.type='button';b.className='day';b.dataset.art=data.buchungen[k]?.art||'';if(hs[k])b.classList.add('holiday');if([0,6].includes(new Date(year,month,d).getDay()))b.classList.add('weekend');if(k===selectedKey())b.classList.add('selected');let t=document.createElement('span');t.textContent=d;let small=document.createElement('small');small.textContent=data.buchungen[k]?.art||'';let dot=document.createElement('span');dot.className='dots';dot.textContent=data.termine.some(x=>x.datum===k)?'●':' ';b.append(t,small,dot);b.title=hs[k]||k;b.setAttribute('aria-label',`${d}. ${month+1}. ${year}${hs[k]?', '+hs[k]:''}`);b.addEventListener('click',()=>{selected=new Date(year,month,d);clearEdit();render()});days.append(b)}safeText($('dateLabel'),fmt(selected));let hn=hs[selectedKey()],box=$('holidayName');box.classList.toggle('hidden',!hn);safeText(box,hn||'');let b=data.buchungen[selectedKey()]||{};$('art').value=b.art||'';$('br').value=clock(b.brMinuten);$('fr').value=clock(b.freizeitMinuten);renderTerms()}function clearEdit(){editId=null;$('cat').value='BR';$('title').value='';$('note').value='';$('start').value='09:00';$('end').value='12:00';$('allday').checked=false;$('timeFields').classList.remove('hidden');$('saveTerm').textContent='Termin speichern';$('cancelEdit').classList.add('hidden')}function renderTerms(){let box=$('terms');box.replaceChildren();let terms=data.termine.filter(x=>x.datum===selectedKey()).sort((a,b)=>String(a.beginn).localeCompare(String(b.beginn)));if(!terms.length){let p=document.createElement('p');p.className='muted';p.textContent='Keine Termine';box.append(p)}for(const t of terms){let div=document.createElement('div');div.className='term';let strong=document.createElement('strong');strong.textContent=`${t.kategorie}: ${t.titel}`;let p=document.createElement('div');p.className='muted';p.textContent=(t.ganztag?'Ganztägig':`${t.beginn} – ${t.ende}`)+(t.notiz?' · '+t.notiz:'');let actions=document.createElement('div');actions.className='row';let edit=document.createElement('button');edit.textContent='Bearbeiten';edit.addEventListener('click',()=>{editId=t.id;$('cat').value=t.kategorie;$('title').value=t.titel;$('note').value=t.notiz||'';$('start').value=t.beginn||'09:00';$('end').value=t.ende||'12:00';$('allday').checked=!!t.ganztag;$('timeFields').classList.toggle('hidden',!!t.ganztag);$('saveTerm').textContent='Änderungen speichern';$('cancelEdit').classList.remove('hidden')});let del=document.createElement('button');del.className='danger';del.textContent='Löschen';del.addEventListener('click',()=>{if(confirm('Termin löschen?')){data.termine=data.termine.filter(x=>x.id!==t.id);persist();clearEdit();render()}});actions.append(edit,del);div.append(strong,p,actions);box.append(div)}}$('prev').onclick=()=>{month--;if(month<0){month=11;year--}selected=new Date(year,month,1);clearEdit();render()};$('next').onclick=()=>{month++;if(month>11){month=0;year++}selected=new Date(year,month,1);clearEdit();render()};$('saveDay').onclick=()=>{let br=minutes($('br').value),fr=minutes($('fr').value);if(br===null||fr===null){safeText($('message'),'Zeiten bitte als HH:MM eingeben.');return}data.buchungen[selectedKey()]={art:$('art').value,brMinuten:br,freizeitMinuten:fr};if(persist()){safeText($('message'),'Tagesbuchung gespeichert.');render()}};$('deleteDay').onclick=()=>{delete data.buchungen[selectedKey()];persist();safeText($('message'),'Tagesbuchung gelöscht.');render()};$('allday').onchange=()=> $('timeFields').classList.toggle('hidden',$('allday').checked);$('cancelEdit').onclick=clearEdit;$('saveTerm').onclick=()=>{let title=$('title').value.trim(),all=$('allday').checked;if(!title){safeText($('message'),'Bitte eine Terminbezeichnung eingeben.');return}if(!all&&(!/^\d{2}:\d{2}$/.test($('start').value)||!/^\d{2}:\d{2}$/.test($('end').value)||$('end').value<=$('start').value)){safeText($('message'),'Bitte gültige Beginn- und Endzeiten eingeben.');return}let existing=data.termine.find(x=>x.id===editId),term={id:editId||crypto.randomUUID(),datum:existing?.datum||selectedKey(),kategorie:$('cat').value,titel:title,beginn:$('start').value,ende:$('end').value,notiz:$('note').value,ganztag:all};if(existing)Object.assign(existing,term);else data.termine.push(term);persist();clearEdit();render();safeText($('message'),'Termin gespeichert.')};function renderStats(){safeText($('statYear'),statYear);let counts={},br=0,fr=0;for(let [k,b] of Object.entries(data.buchungen)){if(!k.startsWith(statYear+'-'))continue;counts[b.art]=(counts[b.art]||0)+1;br+=Number(b.brMinuten)||0;fr+=Number(b.freizeitMinuten)||0}let stats=$('stats');stats.replaceChildren();const add=(name,value)=>{let row=document.createElement('div');row.className='stat';let a=document.createElement('span'),b=document.createElement('strong');a.textContent=name;b.textContent=value;row.append(a,b);stats.append(row)};add('Gesetzliche Feiertage',Object.keys(holidays(statYear)).length+' Tage');for(let [art,name] of [['F','Frühschichten'],['M','Mittagschichten'],['N','Nachtschichten'],['U','Urlaub'],['NF','Nachtfreischichten'],['R35','R35'],['BS','Beschäftigungssicherung'],['K','Krankheit'],['FR','Freizeit']])add(name,(counts[art]||0)+' Tage');add('BR-Mehrzeit',(br/60).toFixed(2).replace('.',',')+' Std.');add('Freizeit genommen',(fr/60).toFixed(2).replace('.',',')+' Std.');for(let c of ['BR','GBR','KBR','Schulung','Persönlich','Sonstiges'])add(c+'-Termine',data.termine.filter(t=>t.datum.startsWith(statYear+'-')&&t.kategorie===c).length)}$('statPrev').onclick=()=>{statYear--;renderStats()};$('statNext').onclick=()=>{statYear++;renderStats()};document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));for(let id of ['kalenderTab','statTab','backupTab'])$(id).classList.toggle('hidden',id!==btn.dataset.tab);if(btn.dataset.tab==='statTab')renderStats()});function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}$('jsonExport').onclick=()=>{let backup={version:1,erstelltAm:new Date().toISOString(),buchungen:data.buchungen,termine:data.termine,einstellungen:data.einstellungen};download('PB140_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backup,null,2),'application/json');safeText($('backupStatus'),'JSON-Sicherung bereitgestellt. Bitte in Dateien sichern.')};function csvField(v){let s=String(v??'').replace(/[\r\n]/g,' ');if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}$('csvExport').onclick=()=>{let keys=new Set([...Object.keys(data.buchungen),...data.termine.map(t=>t.datum)]),years=new Set([year,...[...keys].map(k=>Number(k.slice(0,4))).filter(Number.isInteger)]),hs={};for(let y of years)Object.assign(hs,holidays(y));Object.keys(hs).forEach(k=>keys.add(k));let lines=['Datum;Feiertag;Schicht;BR-Mehrzeit (Std.);Freizeit genommen (Std.);Terminkategorie;Termine;Uhrzeiten;Notizen'];for(let k of [...keys].sort()){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;let [y,m,d]=k.split('-'),b=data.buchungen[k]||{},ts=data.termine.filter(t=>t.datum===k),fields=[`${d}.${m}.${y}`,hs[k]||'',b.art||'',((b.brMinuten||0)/60).toFixed(2).replace('.',','),((b.freizeitMinuten||0)/60).toFixed(2).replace('.',','),ts.map(t=>t.kategorie).join(' | '),ts.map(t=>t.titel).join(' | '),ts.map(t=>t.ganztag?'Ganztägig':`${t.beginn}-${t.ende}`).join(' | '),ts.map(t=>t.notiz).join(' | ')];lines.push(fields.map(csvField).join(';'))}download('PB140_Excel_Export.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');safeText($('backupStatus'),'CSV-Export bereitgestellt.')};$('jsonImport').onchange=async e=>{let file=e.target.files?.[0];if(!file)return;try{let parsed=JSON.parse(await file.text());if(!parsed||parsed.version!==1||!parsed.buchungen||typeof parsed.buchungen!=='object'||!Array.isArray(parsed.termine)||!parsed.einstellungen||typeof parsed.einstellungen!=='object')throw Error('Ungültiges PB140-Backup (Version 1 erwartet).');if(!confirm('Alle bisherigen Web-App-Buchungen, Termine und Einstellungen durch diese Sicherung ersetzen?'))return;data={buchungen:parsed.buchungen,termine:parsed.termine.map(t=>({...t,id:t.id||crypto.randomUUID()})),einstellungen:parsed.einstellungen};if(persist()){clearEdit();render();safeText($('backupStatus'),'Datensicherung importiert.')}}catch(err){safeText($('backupStatus'),'Import fehlgeschlagen: '+err.message)}finally{e.target.value=''}};render()})();
+</main><nav class="tabs" aria-label="Bereiche"><button class="active" data-tab="kalenderTab">Kalender</button><button data-tab="yearTab">Jahr</button>
+<button data-tab="statTab">Statistik</button>
+<button data-tab="backupTab">Sicherung</button></nav><script>
+(()=>{'use strict';const $=id=>document.getElementById(id),storeKey='PB140_WEB_V1';let data={buchungen:{},termine:[],einstellungen:{}},selected=new Date(2027,0,1),year=2027,month=0,editId=null,statYear=2027;try{const saved=JSON.parse(localStorage.getItem(storeKey)||'null');if(saved&&typeof saved==='object'){data.buchungen=saved.buchungen||{};data.termine=Array.isArray(saved.termine)?saved.termine:[];data.einstellungen=saved.einstellungen||{}}}catch(e){alert('Gespeicherte Daten konnten nicht geladen werden. Bitte erst eine Sicherung prüfen.')}const key=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,selectedKey=()=>key(selected.getFullYear(),selected.getMonth()+1,selected.getDate()),persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(data));return true}catch(e){alert('Speichern fehlgeschlagen: '+e.message);return false}},fmt=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}),minutes=s=>{if(!/^\d{1,2}:\d{2}$/.test(s))return null;let [h,m]=s.split(':').map(Number);return h<=24&&m<60&&(h!==24||m===0)?h*60+m:null},clock=n=>`${String(Math.floor((n||0)/60)).padStart(2,'0')}:${String((n||0)%60).padStart(2,'0')}`;function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7)%7,m=Math.floor((a+11*h+22*l)/451),v=h+l-7*m+114;return new Date(Date.UTC(y,Math.floor(v/31)-1,v%31+1))}function holidays(y){let o={};const put=(m,d,n)=>o[key(y,m,d)]=n;[[1,1,'Neujahr'],[5,1,'Tag der Arbeit'],[8,15,'Mariä Himmelfahrt'],[10,3,'Tag der Deutschen Einheit'],[11,1,'Allerheiligen'],[12,25,'1. Weihnachtstag'],[12,26,'2. Weihnachtstag']].forEach(x=>put(...x));let e=easter(y);[[-2,'Karfreitag'],[1,'Ostermontag'],[39,'Christi Himmelfahrt'],[50,'Pfingstmontag'],[60,'Fronleichnam']].forEach(([n,label])=>{let d=new Date(e);d.setUTCDate(d.getUTCDate()+n);put(d.getUTCMonth()+1,d.getUTCDate(),label)});return o}function safeText(el,t){el.textContent=t}let overviewYear = year;
+
+function renderYear() {
+  safeText($('yearLabel'), overviewYear);
+
+  const grid = $('yearGrid');
+  grid.replaceChildren();
+
+  const hs = holidays(overviewYear);
+
+  for (let m = 0; m < 12; m++) {
+    const box = document.createElement('div');
+    box.className = 'year-month';
+
+    const heading = document.createElement('h3');
+    heading.textContent = new Date(
+      overviewYear, m, 1
+    ).toLocaleDateString('de-DE', {
+      month: 'long'
+    });
+
+    box.append(heading);
+
+    const days = document.createElement('div');
+    days.className = 'year-days';
+
+    for (const wd of ['Mo','Di','Mi','Do','Fr','Sa','So']) {
+      const label = document.createElement('span');
+      label.textContent = wd;
+      days.append(label);
+    }
+
+    const first = (new Date(
+      overviewYear, m, 1
+    ).getDay() + 6) % 7;
+
+    for (let i = 0; i < first; i++) {
+      days.append(document.createElement('span'));
+    }
+
+    const count = new Date(
+      overviewYear, m + 1, 0
+    ).getDate();
+
+    for (let d = 1; d <= count; d++) {
+      const k = key(overviewYear, m + 1, d);
+      const b = document.createElement('button');
+
+      b.type = 'button';
+      b.className = 'day';
+      b.dataset.art = data.buchungen[k]?.art || '';
+      b.textContent = d;
+
+      if (hs[k]) b.classList.add('holiday');
+
+      if (data.termine.some(t => t.datum === k)) {
+        b.textContent = d + '•';
+      }
+
+      b.title = [
+        k,
+        hs[k] || '',
+        data.buchungen[k]?.art || ''
+      ].filter(Boolean).join(' · ');
+
+      b.addEventListener('click', () => {
+        year = overviewYear;
+        month = m;
+        selected = new Date(year, month, d);
+        clearEdit();
+        render();
+
+        document.querySelector(
+          '[data-tab="kalenderTab"]'
+        ).click();
+      });
+
+      days.append(b);
+    }
+
+    box.append(days);
+    grid.append(box);
+  }
+}
+
+$('yearPrev').onclick = () => {
+  overviewYear--;
+  renderYear();
+};
+
+$('yearNext').onclick = () => {
+  overviewYear++;
+  renderYear();
+};
+function render(){safeText($('monthLabel'),new Date(year,month,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}));let days=$('days');days.replaceChildren();let first=(new Date(year,month,1).getDay()+6)%7,n=new Date(year,month+1,0).getDate(),hs=holidays(year);for(let i=0;i<first;i++){let s=document.createElement('span');days.append(s)}for(let d=1;d<=n;d++){let k=key(year,month+1,d),b=document.createElement('button');b.type='button';b.className='day';b.dataset.art=data.buchungen[k]?.art||'';if(hs[k])b.classList.add('holiday');if([0,6].includes(new Date(year,month,d).getDay()))b.classList.add('weekend');if(k===selectedKey())b.classList.add('selected');let t=document.createElement('span');t.textContent=d;let small=document.createElement('small');small.textContent=data.buchungen[k]?.art||'';let dot=document.createElement('span');dot.className='dots';dot.textContent=data.termine.some(x=>x.datum===k)?'●':' ';b.append(t,small,dot);b.title=hs[k]||k;b.setAttribute('aria-label',`${d}. ${month+1}. ${year}${hs[k]?', '+hs[k]:''}`);b.addEventListener('click',()=>{selected=new Date(year,month,d);clearEdit();render()});days.append(b)}safeText($('dateLabel'),fmt(selected));let hn=hs[selectedKey()],box=$('holidayName');box.classList.toggle('hidden',!hn);safeText(box,hn||'');let b=data.buchungen[selectedKey()]||{};$('art').value=b.art||'';$('br').value=clock(b.brMinuten);$('fr').value=clock(b.freizeitMinuten);renderTerms()}function clearEdit(){editId=null;$('cat').value='BR';$('title').value='';$('note').value='';$('start').value='09:00';$('end').value='12:00';$('allday').checked=false;$('timeFields').classList.remove('hidden');$('saveTerm').textContent='Termin speichern';$('cancelEdit').classList.add('hidden')}function renderTerms(){let box=$('terms');box.replaceChildren();let terms=data.termine.filter(x=>x.datum===selectedKey()).sort((a,b)=>String(a.beginn).localeCompare(String(b.beginn)));if(!terms.length){let p=document.createElement('p');p.className='muted';p.textContent='Keine Termine';box.append(p)}for(const t of terms){let div=document.createElement('div');div.className='term';let strong=document.createElement('strong');strong.textContent=`${t.kategorie}: ${t.titel}`;let p=document.createElement('div');p.className='muted';p.textContent=(t.ganztag?'Ganztägig':`${t.beginn} – ${t.ende}`)+(t.notiz?' · '+t.notiz:'');let actions=document.createElement('div');actions.className='row';let edit=document.createElement('button');edit.textContent='Bearbeiten';edit.addEventListener('click',()=>{editId=t.id;$('cat').value=t.kategorie;$('title').value=t.titel;$('note').value=t.notiz||'';$('start').value=t.beginn||'09:00';$('end').value=t.ende||'12:00';$('allday').checked=!!t.ganztag;$('timeFields').classList.toggle('hidden',!!t.ganztag);$('saveTerm').textContent='Änderungen speichern';$('cancelEdit').classList.remove('hidden')});let del=document.createElement('button');del.className='danger';del.textContent='Löschen';del.addEventListener('click',()=>{if(confirm('Termin löschen?')){data.termine=data.termine.filter(x=>x.id!==t.id);persist();clearEdit();render()}});actions.append(edit,del);div.append(strong,p,actions);box.append(div)}}$('prev').onclick=()=>{month--;if(month<0){month=11;year--}selected=new Date(year,month,1);clearEdit();render()};$('next').onclick=()=>{month++;if(month>11){month=0;year++}selected=new Date(year,month,1);clearEdit();render()};$('saveDay').onclick=()=>{let br=minutes($('br').value),fr=minutes($('fr').value);if(br===null||fr===null){safeText($('message'),'Zeiten bitte als HH:MM eingeben.');return}data.buchungen[selectedKey()]={art:$('art').value,brMinuten:br,freizeitMinuten:fr};if(persist()){safeText($('message'),'Tagesbuchung gespeichert.');render()}};$('deleteDay').onclick=()=>{delete data.buchungen[selectedKey()];persist();safeText($('message'),'Tagesbuchung gelöscht.');render()};$('allday').onchange=()=> $('timeFields').classList.toggle('hidden',$('allday').checked);$('cancelEdit').onclick=clearEdit;$('saveTerm').onclick=()=>{let title=$('title').value.trim(),all=$('allday').checked;if(!title){safeText($('message'),'Bitte eine Terminbezeichnung eingeben.');return}if(!all&&(!/^\d{2}:\d{2}$/.test($('start').value)||!/^\d{2}:\d{2}$/.test($('end').value)||$('end').value<=$('start').value)){safeText($('message'),'Bitte gültige Beginn- und Endzeiten eingeben.');return}let existing=data.termine.find(x=>x.id===editId),term={id:editId||crypto.randomUUID(),datum:existing?.datum||selectedKey(),kategorie:$('cat').value,titel:title,beginn:$('start').value,ende:$('end').value,notiz:$('note').value,ganztag:all};if(existing)Object.assign(existing,term);else data.termine.push(term);persist();clearEdit();render();safeText($('message'),'Termin gespeichert.')};function renderStats(){safeText($('statYear'),statYear);let counts={},br=0,fr=0;for(let [k,b] of Object.entries(data.buchungen)){if(!k.startsWith(statYear+'-'))continue;counts[b.art]=(counts[b.art]||0)+1;br+=Number(b.brMinuten)||0;fr+=Number(b.freizeitMinuten)||0}let stats=$('stats');stats.replaceChildren();const add=(name,value)=>{let row=document.createElement('div');row.className='stat';let a=document.createElement('span'),b=document.createElement('strong');a.textContent=name;b.textContent=value;row.append(a,b);stats.append(row)};add('Gesetzliche Feiertage',Object.keys(holidays(statYear)).length+' Tage');for(let [art,name] of [['F','Frühschichten'],['M','Mittagschichten'],['N','Nachtschichten'],['U','Urlaub'],['NF','Nachtfreischichten'],['R35','R35'],['BS','Beschäftigungssicherung'],['K','Krankheit'],['FR','Freizeit']])add(name,(counts[art]||0)+' Tage');add('BR-Mehrzeit',(br/60).toFixed(2).replace('.',',')+' Std.');add('Freizeit genommen',(fr/60).toFixed(2).replace('.',',')+' Std.');for(let c of ['BR','GBR','KBR','Schulung','Persönlich','Sonstiges'])add(c+'-Termine',data.termine.filter(t=>t.datum.startsWith(statYear+'-')&&t.kategorie===c).length)}$('statPrev').onclick=()=>{statYear--;renderStats()};$('statNext').onclick=()=>{statYear++;renderStats()};document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));for(let id of ['kalenderTab','yearTab','statTab','backupTab']
+)$(id).classList.toggle('hidden',id!==btn.dataset.tab);if(btn.dataset.tab==='statTab')renderStats();
+if(btn.dataset.tab==='yearTab')renderYear()
+});function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}$('jsonExport').onclick=()=>{let backup={version:1,erstelltAm:new Date().toISOString(),buchungen:data.buchungen,termine:data.termine,einstellungen:data.einstellungen};download('PB140_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backup,null,2),'application/json');safeText($('backupStatus'),'JSON-Sicherung bereitgestellt. Bitte in Dateien sichern.')};function csvField(v){let s=String(v??'').replace(/[\r\n]/g,' ');if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}$('csvExport').onclick=()=>{let keys=new Set([...Object.keys(data.buchungen),...data.termine.map(t=>t.datum)]),years=new Set([year,...[...keys].map(k=>Number(k.slice(0,4))).filter(Number.isInteger)]),hs={};for(let y of years)Object.assign(hs,holidays(y));Object.keys(hs).forEach(k=>keys.add(k));let lines=['Datum;Feiertag;Schicht;BR-Mehrzeit (Std.);Freizeit genommen (Std.);Terminkategorie;Termine;Uhrzeiten;Notizen'];for(let k of [...keys].sort()){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;let [y,m,d]=k.split('-'),b=data.buchungen[k]||{},ts=data.termine.filter(t=>t.datum===k),fields=[`${d}.${m}.${y}`,hs[k]||'',b.art||'',((b.brMinuten||0)/60).toFixed(2).replace('.',','),((b.freizeitMinuten||0)/60).toFixed(2).replace('.',','),ts.map(t=>t.kategorie).join(' | '),ts.map(t=>t.titel).join(' | '),ts.map(t=>t.ganztag?'Ganztägig':`${t.beginn}-${t.ende}`).join(' | '),ts.map(t=>t.notiz).join(' | ')];lines.push(fields.map(csvField).join(';'))}download('PB140_Excel_Export.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');safeText($('backupStatus'),'CSV-Export bereitgestellt.')};$('jsonImport').onchange=async e=>{let file=e.target.files?.[0];if(!file)return;try{let parsed=JSON.parse(await file.text());if(!parsed||parsed.version!==1||!parsed.buchungen||typeof parsed.buchungen!=='object'||!Array.isArray(parsed.termine)||!parsed.einstellungen||typeof parsed.einstellungen!=='object')throw Error('Ungültiges PB140-Backup (Version 1 erwartet).');if(!confirm('Alle bisherigen Web-App-Buchungen, Termine und Einstellungen durch diese Sicherung ersetzen?'))return;data={buchungen:parsed.buchungen,termine:parsed.termine.map(t=>({...t,id:t.id||crypto.randomUUID()})),einstellungen:parsed.einstellungen};if(persist()){clearEdit();render();safeText($('backupStatus'),'Datensicherung importiert.')}}catch(err){safeText($('backupStatus'),'Import fehlgeschlagen: '+err.message)}finally{e.target.value=''}};render()})();
 </script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(e=>console.warn('Offline-Cache nicht verfügbar',e)));}</script></body></html>
