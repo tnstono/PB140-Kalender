@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const PROJECT_URL = 'https://yllqqehiahadopjqvvzt.supabase.co';
-  const PUBLISHABLE_KEY = 'sb_publishable_DEIN_VOLLSTAENDIGER_SCHLUESSEL';
+  const PUBLISHABLE_KEY = sb_publishable__UptyJm42jvJ5YAYPIyLkA_W62jd5IK';
   const LOCAL_KEY = 'PB140_WEB_V1';
   const SESSION_KEY = 'PB140_SUPABASE_SESSION_V1';
   const VERSION_KEY = 'PB140_SUPABASE_VERSION_V1';
