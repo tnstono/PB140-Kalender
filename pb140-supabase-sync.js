@@ -26,7 +26,7 @@
     const res = await fetch(url, {...options, headers});
     const text = await res.text(); let result;
     try { result = text ? JSON.parse(text) : null; } catch { result = text; }
-    if (!res.ok) throw new Error((result && (result.msg || result.message || result.error_description || result.error)) || `HTTP ${res.status}`);
+   if (!res.ok) throw new Error(`HTTP ${res.status} | Code: ${result?.code || 'unbekannt'} | ${result?.msg || result?.message || result?.error_description || result?.error || 'Keine Fehlerbeschreibung'}`);
     return result;
   }
   async function refresh() {
