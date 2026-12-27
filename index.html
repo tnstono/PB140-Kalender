@@ -93,11 +93,27 @@ input[type="datetime-local"] {
     width: 100%;
 }
 
-@media (max-width: 600px) {
+/* Datums- und Uhrzeitfelder auf iPad und iPhone */
+@media (max-width: 1024px) {
     .two {
         grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .two > div {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .two input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 }
+
 
     
 </style>
