@@ -79,6 +79,26 @@ input[type="datetime-local"] {
     min-width: 0;
 }
 
+/* Korrektur der zweispaltigen Eingabefelder */
+.two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.two > div {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .two {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
     
 </style>
 
