@@ -60,6 +60,26 @@ body {
     padding: 6px;
   }
 }
+
+/* Eingabefelder innerhalb des Rahmens halten */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.two {
+    min-width: 0;
+}
+
+.two > div {
+    min-width: 0;
+}
+
+    
 </style>
 
 </head><body><header><h1>Tom's · Schichtkalender</h1><p>PB 140 · Drahtzug </p></header><main>
