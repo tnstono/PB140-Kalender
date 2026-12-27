@@ -61,60 +61,32 @@ body {
   }
 }
 
-/* Eingabefelder innerhalb des Rahmens halten */
-input[type="date"],
-input[type="time"],
-input[type="datetime-local"] {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-}
+/* Toms Kalender: Eingabefelder auf allen Geräten untereinander */
 
-.two {
-    min-width: 0;
-}
-
-.two > div {
-    min-width: 0;
-}
-
-/* Korrektur der zweispaltigen Eingabefelder */
-.two {
+#pb140-block .two,
+#timeFields,
+#kalenderTab .two {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     width: 100%;
-    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
 }
 
-.two > div {
+#kalenderTab .two > div {
     min-width: 0;
+    max-width: 100%;
     width: 100%;
 }
 
-/* Datums- und Uhrzeitfelder auf iPad und iPhone */
-@media (max-width: 1024px) {
-    .two {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .two > div {
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    .two input {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
-        box-sizing: border-box;
-    }
+#kalenderTab .two input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
-
-
     
 </style>
 
