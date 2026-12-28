@@ -64,11 +64,12 @@
 #tomsSeriesPanel input[type="date"],
 #tomsSeriesPanel input[type="time"] {
     display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
 }
+
 
 
       #tomsSeriesPanel .row {
