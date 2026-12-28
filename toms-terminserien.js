@@ -45,11 +45,31 @@
         box-sizing: border-box;
       }
 
-      #tomsSeriesPanel input[type="date"],
-      #tomsSeriesPanel input[type="time"] {
-        width: calc(100% - 20px) !important;
-        max-width: calc(100% - 20px) !important;
-      }
+      #tomsSeriesPanel .ts-fields {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#tomsSeriesPanel .ts-fields > div {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#tomsSeriesPanel input[type="date"],
+#tomsSeriesPanel input[type="time"] {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
 
       #tomsSeriesPanel .row {
         display: flex;
