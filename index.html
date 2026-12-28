@@ -391,6 +391,39 @@ if(btn.dataset.tab==='yearTab')renderYear()
     <script src="./toms-termine-monatsansicht.js?v=1"></script>
 <script src="./toms-terminserien.js?v=3"></script>
 
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const panel = document.getElementById('tomsSeriesPanel');
+
+    if (!panel) {
+      alert('Serienmodul nicht gefunden');
+      return;
+    }
+
+    const right = panel.getBoundingClientRect().right;
+    const errors = [];
+
+    panel.querySelectorAll('input, button, select, textarea').forEach(el => {
+      const rect = el.getBoundingClientRect();
+
+      if (rect.right > right - 5) {
+        errors.push(
+          (el.id || el.textContent.trim().slice(0, 30)) +
+          ': ' + Math.round(rect.right - right) + 'px'
+        );
+        el.style.outline = '3px solid red';
+      }
+    });
+
+    alert(
+      errors.length
+        ? 'Felder außerhalb:\n' + errors.join('\n')
+        : 'Keine überstehenden Felder erkannt'
+    );
+  }, 1500);
+});
+</script>
 
 </body></html>
 
