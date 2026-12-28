@@ -145,8 +145,64 @@
         const x=load(),seriesId=editing?.seriesId||uuid();
         if(editing){
           const scope=editing.scope,cutoff=editing.cutoff;
-          const affected=x.termine.filter(t=>t.serieId===seriesId&&(scope==='all'||t.datum>=cutoff));
-          if(!confirm(`${affected.length} bisherige Serientermine ersetzen? Einzelne Ausnahmen in diesem Bereich werden dabei ebenfalls ersetzt.`))return;
+          const affected=x.termine.filter(t=>
+  t.serieId===seriesId &&
+  (scope==='all'||t.datum>=cutoff)
+);
+
+// Individuelle Änderungen erkennen
+const properties=[
+  'titel','kategorie','ganztag',
+  'beginn','ende','notiz'
+];
+
+const reference=affected[0];
+
+const changed=reference && affected.some(t=>
+  properties.some(p=>t[p]!==reference[p])
+);
+
+// Bereits gelöschte Serientermine erkennen
+let missing=false;
+
+if(reference){
+  const oldFrom=parse(reference.serieStart);
+  const oldUntil=parse(reference.serieBis);
+
+  if(oldFrom && oldUntil){
+    const expected=dates(
+      oldFrom,
+      oldUntil,
+      reference.serieTage||[],
+      Number(reference.serieIntervall)||1
+    );
+
+    const existing=new Set(
+      x.termine
+        .filter(t=>t.serieId===seriesId)
+        .map(t=>t.datum)
+    );
+
+    missing=expected.some(d=>
+      (scope==='all'||d>=cutoff) &&
+      !existing.has(d)
+    );
+  }
+}
+
+if(changed||missing){
+  throw Error(
+    'Serienbearbeitung gestoppt: '+
+    'Individuelle Änderungen oder gelöschte '+
+    'Termine erkannt. Deine bisherigen '+
+    'Einträge bleiben erhalten.'
+  );
+}
+
+if(!confirm(
+  `${affected.length} Serientermine aktualisieren?`
+))return;
+
           x.termine=x.termine.filter(t=>!(t.serieId===seriesId&&(scope==='all'||t.datum>=cutoff)));
         }else if(!confirm(`${selected.length} wiederkehrende Termine anlegen?`))return;
         const newId=editing?.scope==='future'?uuid():seriesId;
