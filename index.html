@@ -469,6 +469,61 @@ if(btn.dataset.tab==='yearTab')renderYear();
 <script src="./toms-termine-monatsansicht.js?v=1"></script>
 <script src="./toms-terminserien.js?v=6"></script>
 <script src="./toms-urlaub.js?v=12"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
 
-</body>
+  const urlaub = document.getElementById('tomsVacation');
+  const navigation = document.querySelector('.tabs');
+
+  if (!urlaub || !navigation) return;
+
+  // Eigenen Bereich für Urlaub erstellen
+  const urlaubTab = document.createElement('section');
+  urlaubTab.id = 'urlaubTab';
+  urlaubTab.className = 'hidden';
+
+  document.querySelector('main').appendChild(urlaubTab);
+
+  // Vorhandene Urlaubsplanung verschieben
+  urlaubTab.appendChild(urlaub);
+
+  // Neuen Menüknopf erstellen
+  const urlaubButton = document.createElement('button');
+  urlaubButton.type = 'button';
+  urlaubButton.textContent = 'Urlaub';
+  urlaubButton.dataset.tab = 'urlaubTab';
+
+  // Zwischen Statistik und Sicherung einfügen
+  const sicherung = navigation.querySelector(
+    '[data-tab="backupTab"]'
+  );
+
+  navigation.insertBefore(urlaubButton, sicherung);
+
+  // Navigation ergänzen
+  navigation.querySelectorAll('[data-tab]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+      const istUrlaub = button.dataset.tab === 'urlaubTab';
+
+      urlaubTab.classList.toggle('hidden', !istUrlaub);
+
+      if (istUrlaub) {
+        navigation.querySelectorAll('[data-tab]').forEach(b => {
+          b.classList.toggle('active', b === button);
+        });
+
+        urlaubTab.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+
+    });
+
+  });
+
+});
+</script></body>
 </html>
