@@ -18,9 +18,9 @@
       <label for="tsTitle">Bezeichnung</label><input id="tsTitle" placeholder="z. B. BR-Sitzung">
       <label for="tsCat">Kategorie</label><select id="tsCat"><option>BR</option><option>GBR</option><option>KBR</option><option>Schulung</option><option>Persönlich</option><option>Sonstiges</option></select>
       <label><input type="checkbox" id="tsAll" style="width:auto"> Ganztägig</label>
-      <div class="two" id="tsTimes"><div><label for="tsStartTime">Beginn</label><input type="time" id="tsStartTime" value="09:00"></div><div><label for="tsEndTime">Ende</label><input type="time" id="tsEndTime" value="12:00"></div></div>
+      <div class="ts-fields" id="tsTimes"><div><label for="tsStartTime">Beginn</label><input type="time" id="tsStartTime" value="09:00"></div><div><label for="tsEndTime">Ende</label><input type="time" id="tsEndTime" value="12:00"></div></div>
       <label for="tsNote">Notiz</label><textarea id="tsNote" rows="2"></textarea>
-      <div class="two"><div><label for="tsFrom">Serienbeginn</label><input type="date" id="tsFrom"></div><div><label for="tsUntil">Wiederholen bis</label><input type="date" id="tsUntil"></div></div>
+      <div class="ts-fields"><div><label for="tsFrom">Serienbeginn</label><input type="date" id="tsFrom"></div><div><label for="tsUntil">Wiederholen bis</label><input type="date" id="tsUntil"></div></div>
       <label for="tsInterval">Wiederholung</label><select id="tsInterval"><option value="1">Jede Woche</option><option value="2">Alle 2 Wochen</option><option value="3">Alle 3 Wochen</option><option value="4">Alle 4 Wochen</option></select>
       <fieldset id="tsWeekdays" style="border:1px solid #c9d6ce;border-radius:8px;margin:12px 0;padding:10px"><legend>Wochentage</legend>
       ${['Mo','Di','Mi','Do','Fr','Sa','So'].map((s,i)=>`<label style="display:inline-block;margin:5px 10px 5px 0;font-weight:normal"><input type="checkbox" value="${i}" style="width:auto"> ${s}</label>`).join('')}</fieldset>
