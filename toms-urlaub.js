@@ -1,4 +1,4 @@
-/* Toms Kalender: Urlaubsplanung v1. Bestehende Buchungen bleiben unveraendert. */
+/* Toms Kalender: Urlaubsplanung v3. Bestehende Buchungen bleiben unveraendert. */
 (()=>{'use strict';
 const KEY='PB140_WEB_V1', $=id=>document.getElementById(id);
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&typeof d==='object'?d:{buchungen:{},termine:[],einstellungen:{}};}catch{return null;}};
@@ -12,7 +12,13 @@ const line=(label,value)=>{const r=document.createElement('div');r.className='uv
 function render(){const d=read();if(!d){$('uvStatus').textContent='Kalenderdaten konnten nicht gelesen werden.';return;}const conf=d.einstellungen?.urlaub?.[yr]||{};const entitlement=Number(conf.anspruch)||0,carry=Number(conf.uebertrag)||0;
 $('uvYear').textContent=String(yr);$('uvEntitlement').value=conf.anspruch??0;$('uvCarry').value=conf.uebertrag??0;
 const dates=Object.entries(d.buchungen||{}).filter(([k,b])=>k.startsWith(yr+'-')&&b&&b.art==='U').map(([k])=>k);const now=today();const used=dates.filter(k=>k<=now).length,planned=dates.filter(k=>k>now).length;
-const s=$('uvSummary');s.replaceChildren(line('Jahresurlaub',entitlement+' Tage'),line('Übertrag',carry+' Tage'),line('Bereits gebucht (bis heute)',used+' Tage'),line('Zukünftig gebucht',planned+' Tage'),line('Noch nicht mit U verplant',(entitlement+carry-used-planned)+' Tage'));
+const s=$('uvSummary');s.replaceChildren(line('Jahresurlaub',entitlement+' Tage'),line('Übertrag',carry+' Tage'),line('Urlaub bis heute',used+' Tage'),line('Urlaub zukünftig',planned+' Tage'),line('Noch nicht mit U verplant',(entitlement+carry-used-planned)+' Tage'));
+const heading=document.createElement('h3');heading.textContent='Weitere freie Tage und Buchungsarten';s.append(heading);
+for(const [code,name] of [['R35','ZA-Tage'],['NF','Nachtfreischichten (FS)'],['BS','Beschäftigungssicherung (BS)'],['FR','Freizeit (FZ)']]){
+  const entries=Object.entries(d.buchungen||{}).filter(([k,b])=>k.startsWith(yr+'-')&&b&&b.art===code).map(([k])=>k);
+  const past=entries.filter(k=>k<=now).length, future=entries.filter(k=>k>now).length;
+  s.append(line(name+' (bis heute)',past+' Tage'),line(name+' (geplant)',future+' Tage'),line(name+' (gesamt)',entries.length+' Tage'));
+}
 }
 $('uvPrev').onclick=()=>{yr--;render();};$('uvNext').onclick=()=>{yr++;render();};
 $('uvSave').onclick=()=>{const a=Number($('uvEntitlement').value),c=Number($('uvCarry').value);if(!$('uvEntitlement').value.trim()||!$('uvCarry').value.trim()||![a,c].every(n=>Number.isFinite(n)&&n>=0&&n<=366&&Math.round(n*2)===n*2)){$('uvStatus').textContent='Bitte Werte von 0 bis 366 in halben Tagen eingeben.';return;}const d=read();if(!d){$('uvStatus').textContent='Speichern nicht möglich: Kalenderdaten ungültig.';return;}d.einstellungen=d.einstellungen||{};d.einstellungen.urlaub=d.einstellungen.urlaub||{};d.einstellungen.urlaub[yr]={anspruch:a,uebertrag:c};try{localStorage.setItem(KEY,JSON.stringify(d));$('uvStatus').textContent='Urlaubskonto gespeichert. Bitte Synchronisierungsstatus kontrollieren.';render();}catch(e){$('uvStatus').textContent='Speichern fehlgeschlagen: '+e.message;}};
