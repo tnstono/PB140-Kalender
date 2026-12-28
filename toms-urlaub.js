@@ -1,22 +1,63 @@
-/* Toms Kalender Urlaubsplanung v5: FZ in HH:MM */
-(()=>{'use strict';const KEY='PB140_WEB_V1', $=id=>document.getElementById(id);
-const get=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&typeof d==='object'?d:null}catch{return null}};
-const time=n=>`${String(Math.floor(Math.abs(n)/60)).padStart(2,'0')}:${String(Math.abs(n)%60).padStart(2,'0')}`;
-const timeDecimal=n=>
-  (n<0?'-':'')+
-  time(n)+
-  ' ('+(n/60).toFixed(2).replace('.',',')+' Std.)';
-
-const timeDecimal=n=>(n<0?'-':'')+time(n)+' ('+(n/60).toFixed(2).replace('.',',')+' Std.)';
-const parse=s=>{const m=/^(\d{1,5}):([0-5]\d)$/.exec(s.trim());return m?Number(m[1])*60+Number(m[2]):null};
-function init(){if($('tomsVacation')||!$('statTab'))return;const panel=document.createElement('div');panel.id='tomsVacation';panel.className='card';panel.innerHTML=`<h2>Urlaubsplanung</h2><div class="row"><button id="uvPrev" type="button">◀</button><strong id="uvYear"></strong><button id="uvNext" type="button">▶</button></div><div class="uvFields"><label>Jahresurlaub (Tage)<input id="uvU" type="number" min="0" max="366" step="0.5"></label><label>Übertrag aus Vorjahr (Tage)<input id="uvCarry" type="number" min="0" max="366" step="0.5"></label><label>ZA-Tage (Anspruch)<input id="uvZA" type="number" min="0" max="366" step="0.5"></label><label>Nachtfreischichten FS (Anspruch)<input id="uvFS" type="number" min="0" max="366" step="0.5"></label><label>Beschäftigungssicherung BS (Anspruch)<input id="uvBS" type="number" min="0" max="366" step="0.5"></label><label>Freizeitguthaben FZ (HH:MM)<input id="uvFZ" type="text" inputmode="numeric" placeholder="40:00"></label></div><div id="uvResult"></div><button type="button" class="primary" id="uvSave">Jahreskonten speichern</button><p class="fine">U, ZA, FS und BS werden in Tagen gezählt. Freizeit genommen wird aus den HH:MM-Tagesbuchungen summiert. Einträge im Kalender bleiben unverändert.</p><p id="uvStatus" role="status" aria-live="polite"></p>`;const style=document.createElement('style');style.textContent='#tomsVacation,#tomsVacation *{box-sizing:border-box}#tomsVacation .uvFields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}#tomsVacation input{display:block;width:100%;min-width:0;max-width:100%;margin-top:5px}#tomsVacation .uvRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border,#ddd);padding:8px 0}';document.head.append(style);$('statTab').append(panel);let year=new Date().getFullYear();
-const row=(a,b)=>{const d=document.createElement('div');d.className='uvRow';const x=document.createElement('span'),y=document.createElement('strong');x.textContent=a;y.textContent=b;d.append(x,y);return d};r
-function render(){const d=get();if(!d){$('uvStatus').textContent='Kalenderdaten nicht lesbar';return}const c=d.einstellungen?.urlaub?.[year]||{};$('uvYear').textContent=year;for(const [id,v] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=v??0;$('uvFZ').value=c.freizeitMinuten!=null?time(c.freizeitMinuten):'00:00';const entries=Object.entries(d.buchungen||{}).filter(([k])=>k.startsWith(year+'-'));const count=code=>entries.filter(([,b])=>b?.art===code).length;const out=$('uvResult');out.replaceChildren();for(const [name,allow,code] of [['Urlaub',Number(c.anspruch||0)+Number(c.uebertrag||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']]){out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(allow-count(code))+' Tage'))}const taken=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0),balance=Number(c.freizeitMinuten)||0;out.append(row('Freizeitguthaben FZ',timeDecimal(balance)),
-row('Freizeit genommen',timeDecimal(taken)),
-row('Freizeit verbleibend',timeDecimal(balance-taken))
-,
-row('Freizeit genommen',timeDecimal(taken)),
-row('Freizeit verbleibend',timeDecimal(balance-taken))
-)}
-$('uvPrev').onclick=()=>{year--;render()};$('uvNext').onclick=()=>{year++;render()};$('uvSave').onclick=()=>{const ids=['uvU','uvCarry','uvZA','uvFS','uvBS'],values=ids.map(id=>Number($(id).value)),mins=parse($('uvFZ').value);if(ids.some(id=>!$(id).value.trim())||values.some(n=>!Number.isFinite(n)||n<0||n>366||n*2!==Math.round(n*2))||mins===null){$('uvStatus').textContent='Tage als ganze oder halbe Tage, Freizeit als HH:MM eingeben (z. B. 40:30).';return}const d=get();if(!d){$('uvStatus').textContent='Speichern nicht möglich';return}d.einstellungen=d.einstellungen||{};d.einstellungen.urlaub=d.einstellungen.urlaub||{};const old=d.einstellungen.urlaub[year]||{};d.einstellungen.urlaub[year]={...old,anspruch:values[0],uebertrag:values[1],konten:{...old.konten,R35:values[2],NF:values[3],BS:values[4]},freizeitMinuten:mins};try{localStorage.setItem(KEY,JSON.stringify(d));render();$('uvStatus').textContent='Gespeichert. Synchronisierungsstatus prüfen.'}catch(e){$('uvStatus').textContent='Speichern fehlgeschlagen: '+e.message}};document.querySelector('[data-tab="statTab"]')?.addEventListener('click',render);window.addEventListener('storage',e=>{if(e.key===KEY)render()});render()}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+/* Toms Kalender: Urlaubsplanung v6, Freizeit in Dezimalstunden.
+   Bestehende PB140_WEB_V1-Daten und Minutenwerte bleiben kompatibel. */
+(()=>{
+'use strict';
+const KEY='PB140_WEB_V1';
+const $=id=>document.getElementById(id);
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&typeof d==='object'&&d.buchungen&&typeof d.buchungen==='object'?d:null;}catch{return null;}};
+const fmt=n=>Number(n).toFixed(2).replace('.',',')+' Std.';
+const validDays=s=>{const n=Number(String(s).replace(',','.'));return String(s).trim()!==''&&Number.isFinite(n)&&n>=0&&n<=366&&Math.round(n*2)===n*2?n:null;};
+const validHours=s=>{const t=String(s).trim().replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(t))return null;const n=Number(t);return Number.isFinite(n)&&n>=0&&n<=100000?n:null;};
+function init(){
+if($('tomsVacation')||!$('statTab'))return;
+const panel=document.createElement('div');panel.id='tomsVacation';panel.className='card';
+panel.innerHTML=`<h2>Urlaubsplanung</h2>
+<div class="row"><button type="button" id="uvPrev" aria-label="Vorjahr">◀</button><strong id="uvYear"></strong><button type="button" id="uvNext" aria-label="Folgejahr">▶</button></div>
+<div class="uvFields">
+<label for="uvU">Jahresurlaub (Tage)</label><input id="uvU" type="number" min="0" max="366" step="0.5">
+<label for="uvCarry">Übertrag aus Vorjahr (Tage)</label><input id="uvCarry" type="number" min="0" max="366" step="0.5">
+<label for="uvZA">ZA-Tage (Anspruch)</label><input id="uvZA" type="number" min="0" max="366" step="0.5">
+<label for="uvFS">Nachtfreischichten FS (Anspruch)</label><input id="uvFS" type="number" min="0" max="366" step="0.5">
+<label for="uvBS">Beschäftigungssicherung BS (Anspruch)</label><input id="uvBS" type="number" min="0" max="366" step="0.5">
+<label for="uvFZ">Freizeitguthaben FZ (Dezimalstunden)</label><input id="uvFZ" type="text" inputmode="decimal" placeholder="40,00">
+</div><div id="uvResult"></div>
+<button type="button" class="primary" id="uvSave">Jahreskonten speichern</button>
+<p class="fine">Freizeit wird in Dezimalstunden eingegeben und angezeigt. Die bestehenden Freizeitbuchungen werden weiterhin aus ihren gespeicherten Minutenwerten ausgewertet. Die Tagesbuchungs-Eingabe wird durch dieses Modul nicht geändert.</p>
+<p id="uvStatus" class="muted" role="status" aria-live="polite"></p>`;
+const style=document.createElement('style');style.textContent='#tomsVacation,#tomsVacation *{box-sizing:border-box}#tomsVacation .uvFields{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:12px 0}#tomsVacation input{width:100%;min-width:0;max-width:100%}#tomsVacation .uvRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border,#ddd);padding:8px 0}#tomsVacation .uvRow strong{text-align:right}';document.head.append(style);
+$('statTab').append(panel);
+let year=new Date().getFullYear();
+const row=(label,value)=>{const r=document.createElement('div');r.className='uvRow';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;r.append(a,b);return r;};
+function render(){
+const d=load();if(!d){$('uvStatus').textContent='Kalenderdaten konnten nicht gelesen werden.';return;}
+const c=d.einstellungen?.urlaub?.[year]||{};
+$('uvYear').textContent=String(year);
+for(const [id,value] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=value??0;
+$('uvFZ').value=(Number(c.freizeitMinuten)||0)/60;
+$('uvFZ').value=Number($('uvFZ').value).toFixed(2).replace('.',',');
+const entries=Object.entries(d.buchungen).filter(([k])=>k.startsWith(year+'-'));
+const count=code=>entries.filter(([,b])=>b?.art===code).length;
+const out=$('uvResult');out.replaceChildren();
+for(const [name,allowance,code] of [['Urlaub',(Number(c.anspruch)||0)+(Number(c.uebertrag)||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']]){
+out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(allowance-count(code))+' Tage'));
+}
+const takenMinutes=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);
+const balanceMinutes=Number(c.freizeitMinuten)||0;
+out.append(row('Freizeitguthaben FZ',fmt(balanceMinutes/60)),row('Freizeit genommen',fmt(takenMinutes/60)),row('Freizeit verbleibend',fmt((balanceMinutes-takenMinutes)/60)));
+}
+$('uvPrev').onclick=()=>{year--;render();};$('uvNext').onclick=()=>{year++;render();};
+$('uvSave').onclick=()=>{
+const dayIds=['uvU','uvCarry','uvZA','uvFS','uvBS'];const days=dayIds.map(id=>validDays($(id).value));const hours=validHours($('uvFZ').value);
+if(days.some(v=>v===null)||hours===null){$('uvStatus').textContent='Tage als ganze oder halbe Tage, Freizeit als Dezimalstunden eingeben, z. B. 2,50 oder 40,00.';return;}
+const d=load();if(!d){$('uvStatus').textContent='Speichern nicht möglich: Kalenderdaten ungültig.';return;}
+d.einstellungen=d.einstellungen||{};d.einstellungen.urlaub=d.einstellungen.urlaub||{};
+const old=d.einstellungen.urlaub[year]||{};
+d.einstellungen.urlaub[year]={...old,anspruch:days[0],uebertrag:days[1],konten:{...old.konten,R35:days[2],NF:days[3],BS:days[4]},freizeitMinuten:Math.round(hours*60)};
+try{localStorage.setItem(KEY,JSON.stringify(d));render();$('uvStatus').textContent='Jahreskonten gespeichert. Bitte Synchronisierungsstatus prüfen.';}catch(e){$('uvStatus').textContent='Speichern fehlgeschlagen: '+e.message;}
+};
+document.querySelector('[data-tab="statTab"]')?.addEventListener('click',render);
+window.addEventListener('storage',e=>{if(e.key===KEY)render();});
+render();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
