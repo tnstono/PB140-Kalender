@@ -24,9 +24,9 @@
           <option value="">Keine Buchung (bestehende Tagesbuchungen entfernen)</option>
           <option value="F">Frühschicht (F)</option><option value="M">Mittagschicht (M)</option>
           <option value="N">Nachtschicht (N)</option><option value="U">Urlaub (U)</option>
-          <option value="NF">Nachtfreischicht (NF)</option><option value="R35">R35</option>
-          <option value="BS">Beschäftigungssicherung (BS)</option><option value="K">Krankheit (K)</option>
-          <option value="FR">Freizeit (FR)</option>
+          <option value="NF">Nachtfreischicht (FS)</option><option value="R35">ZA-Tage (ZA)</option>
+<option value="BS">Beschäftigungssicherung (BS)</option><option value="K">Krankheit (K)</option>
+<option value="FR">Freizeit (FZ)</option>
         </select>
       </div>
       <label style="font-weight:normal"><input type="checkbox" id="blockWeekdays" checked style="width:auto"> Nur Montag bis Freitag</label>
