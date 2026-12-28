@@ -11,6 +11,67 @@
   const uuid=()=>crypto.randomUUID();
   const note=t=>`${t.ganztag?'Ganztägig':`${t.beginn}–${t.ende}`} · ${t.titel}`;
   function init(){
+     // Darstellung der Terminserien auf iPhone und iPad
+    const style = document.createElement('style');
+    style.textContent = `
+      #tomsSeriesPanel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      #tomsSeriesPanel .ts-fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      #tomsSeriesPanel .ts-fields > div {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      #tomsSeriesPanel input:not([type="checkbox"]),
+      #tomsSeriesPanel select,
+      #tomsSeriesPanel textarea {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      #tomsSeriesPanel input[type="date"],
+      #tomsSeriesPanel input[type="time"] {
+        width: calc(100% - 20px) !important;
+        max-width: calc(100% - 20px) !important;
+      }
+
+      #tomsSeriesPanel .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      #tomsSeriesPanel button {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      #tomsSeriesPanel fieldset {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+    `;
+    document.head.appendChild(style);
+
     if(!$('saveTerm')||$('tomsSeriesPanel'))return;
     const panel=document.createElement('div');panel.id='tomsSeriesPanel';panel.className='card';
     panel.innerHTML=`<h3>Wiederkehrende Termine</h3>
