@@ -1,4 +1,3 @@
-
 /* Toms Kalender: Urlaubsplanung v11. U/ZA/FS/BS in Tagen, FZ in Dezimalstunden.
    BR-Mehrzeit wird gutgeschrieben, Freizeit genommen wird abgezogen.
    Bestehende PB140_WEB_V1-Daten bleiben kompatibel. */
