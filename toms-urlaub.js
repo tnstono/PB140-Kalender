@@ -25,20 +25,30 @@ const row=(a,b)=>{const el=document.createElement('div');el.className='uvRow';co
 function render(){const d=read();if(!d){$('uvStatus').textContent='Kalenderdaten nicht lesbar. Bitte Sicherung prüfen.';return}const c=d.einstellungen?.urlaub?.[year]||{};
 $('uvYear').textContent=String(year);
 
-let fzStart=c.freizeitMinuten;
+const basis2026=Number(
+  d.einstellungen?.urlaub?.[2026]?.freizeitMinuten
+)||0;
 
-if(fzStart==null){
-  const prev=d.einstellungen?.urlaub?.[year-1]||{};
-  const prevEntries=Object.entries(d.buchungen)
-    .filter(([k])=>k.startsWith((year-1)+'-'));
+let fzStart=Number(c.freizeitMinuten)||0;
 
-  if(Object.keys(prev).length||prevEntries.length){
-    const prevBR=prevEntries.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);
-    const prevTaken=prevEntries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);
-    fzStart=(Number(prev.freizeitMinuten)||0)+prevBR-prevTaken;
+if(year>2026){
+  fzStart=basis2026;
+
+  for(let y=2026;y<year;y++){
+    const jahresEntries=Object.entries(d.buchungen)
+      .filter(([k])=>k.startsWith(y+'-'));
+
+    const br=jahresEntries.reduce(
+      (n,[,b])=>n+(Number(b?.brMinuten)||0),0
+    );
+
+    const taken=jahresEntries.reduce(
+      (n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0
+    );
+
+    fzStart+=br-taken;
   }
-}
-for(const [id,n] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=String(n??0).replace('.',',');
+}[['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=String(n??0).replace('.',',');
 $('uvFZ').value=((Number(fzStart)||0)/60).toFixed(2).replace('.',',');
 const entries=Object.entries(d.buchungen).filter(([k])=>k.startsWith(year+'-'));const count=code=>entries.filter(([,b])=>b?.art===code).length;const out=$('uvResult');out.replaceChildren();
 for(const [name,amount,code] of [['Urlaub',(Number(c.anspruch)||0)+(Number(c.uebertrag)||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']])out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(amount-count(code))+' Tage'));
