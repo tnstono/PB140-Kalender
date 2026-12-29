@@ -31,28 +31,27 @@ function render(){
   const urlaub=d.einstellungen?.urlaub||{};
 
   function freizeitRest(jahr){
-    const c=urlaub[jahr]||{};
-    const eintraege=Object.entries(d.buchungen)
+    const anfang=freizeitAnfang(jahr);
+    const eintraege=Object.entries(d.buchungen||{})
       .filter(([k])=>k.startsWith(jahr+'-'));
 
     const br=eintraege.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);
     const genommen=eintraege.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);
-    const anfang=Number(c.freizeitMinuten)||0;
 
     return anfang+br-genommen;
   }
 
-  let c=urlaub[year]||{};
-
-  // Ab 2027 wird der Freizeitrest des Vorjahres übernommen,
-  // sofern für das Jahr noch kein eigener Anfangsbestand gespeichert ist.
-  if(year>=2027 && c.freizeitMinuten==null){
-    const vorjahr=freizeitRest(year-1);
-    c={...c,freizeitMinuten:vorjahr};
-    urlaub[year]=c;
-    d.einstellungen.urlaub=urlaub;
-    localStorage.setItem(KEY,JSON.stringify(d));
+  function freizeitAnfang(jahr){
+    if(jahr<=2026){
+      return Number(urlaub[jahr]?.freizeitMinuten)||0;
+    }
+    return freizeitRest(jahr-1);
   }
+
+  const c={
+    ...(urlaub[year]||{}),
+    freizeitMinuten:freizeitAnfang(year)
+  };
 
   $('uvYear').textContent=String(year);
 
@@ -66,10 +65,9 @@ function render(){
     $(id).value=String(n??0).replace('.',',');
   }
 
-  $('uvFZ').value=((Number(c.freizeitMinuten)||0)/60)
-    .toFixed(2).replace('.',',');
+  $('uvFZ').value=(c.freizeitMinuten/60).toFixed(2).replace('.',',');
 
-  const entries=Object.entries(d.buchungen)
+  const entries=Object.entries(d.buchungen||{})
     .filter(([k])=>k.startsWith(year+'-'));
 
   const count=code=>entries.filter(([,b])=>b?.art===code).length;
@@ -90,7 +88,7 @@ function render(){
 
   const br=entries.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);
   const taken=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);
-  const initial=Number(c.freizeitMinuten)||0;
+  const initial=c.freizeitMinuten;
 
   out.append(
     row('Freizeit-Anfangsguthaben',decimal(initial)),
@@ -98,14 +96,6 @@ function render(){
     row('Freizeit genommen',decimal(taken)),
     row('Freizeit verbleibend',decimal(initial+br-taken))
   );
-}const c=d.einstellungen?.urlaub?.[year]||{};$('uvYear').textContent=String(year);
-function render(){const d=read();if(!d){$('uvStatus').textContent='Kalenderdaten nicht lesbar. Bitte Sicherung prüfen.';return}const c=d.einstellungen?.urlaub?.[year]||{};$('uvYear').textContent=String(year);
-for(const [id,n] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=String(n??0).replace('.',',');
-$('uvFZ').value=((Number(c.freizeitMinuten)||0)/60).toFixed(2).replace('.',',');
-const entries=Object.entries(d.buchungen).filter(([k])=>k.startsWith(year+'-'));const count=code=>entries.filter(([,b])=>b?.art===code).length;const out=$('uvResult');out.replaceChildren();
-for(const [name,amount,code] of [['Urlaub',(Number(c.anspruch)||0)+(Number(c.uebertrag)||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']])out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(amount-count(code))+' Tage'));
-const br=entries.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);const taken=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);const initial=Number(c.freizeitMinuten)||0;
-out.append(row('Freizeit-Anfangsguthaben',decimal(initial)),row('BR-Mehrzeit gutgeschrieben',decimal(br)),row('Freizeit genommen',decimal(taken)),row('Freizeit verbleibend',decimal(initial+br-taken)));
 }
 $('uvPrev').onclick=()=>{
 function syncUrlaubJahr() {
