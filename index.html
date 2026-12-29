@@ -312,9 +312,11 @@ if (art) {
   b.textContent = d + ' ' + (anzeigen[art] || art);
 }      if (hs[k]) b.classList.add('holiday');
 
-      if (data.termine.some(t => t.datum === k)) {
-        b.textContent = d + '•';
-      }
+      const hatTermin = data.termine.some(t => t.datum === k);
+
+if (hatTermin) {
+  b.textContent += ' •';
+}
 
       b.title = [
         k,
