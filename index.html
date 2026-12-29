@@ -535,30 +535,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   navigation.insertBefore(urlaubButton, sicherung);
 
-  // Einheitliche Bereichssteuerung
+  // Alle Tabs zentral steuern
   navigation.addEventListener('click', event => {
-
     const button = event.target.closest('[data-tab]');
     if (!button || !navigation.contains(button)) return;
 
     const ziel = button.dataset.tab;
 
-    // Alle Bereiche ausblenden
-    [
+    const bereiche = [
       'kalenderTab',
       'yearTab',
       'statTab',
       'backupTab',
       'urlaubTab'
-    ].forEach(id => {
+    ];
+
+    bereiche.forEach(id => {
       const bereich = document.getElementById(id);
-      if (bereich) bereich.classList.add('hidden');
+      if (bereich) {
+        bereich.classList.toggle('hidden', id !== ziel);
+      }
     });
 
-    // Nur den ausgewählten Bereich anzeigen
-    const aktiv = document.getElementById(ziel);
-    if (aktiv) aktiv.classList.remove('hidden');
-
+    navigation.querySelectorAll('[data-tab]').forEach(tab => {
+      tab.classList.toggle('active', tab === button);
+    });
   }, true);
 
 });
