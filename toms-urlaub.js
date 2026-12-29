@@ -101,12 +101,14 @@ function render(){
 
   const initial=freizeitAnfang(year);
 
-  out.append(
-    row('Freizeit-Anfangsguthaben',decimal(initial)),
-    row('BR-Mehrzeit gutgeschrieben',decimal(br)),
-    row('Freizeit genommen',decimal(taken)),
-    row('Freizeit verbleibend',decimal(initial+br-taken))
-  );
+const fz=document.createElement('div');
+fz.append(
+  row('Freizeit-Anfangsguthaben',decimal(initial)),
+  row('BR-Mehrzeit gutgeschrieben',decimal(br)),
+  row('Freizeit genommen',decimal(taken)),
+  row('Freizeit verbleibend',decimal(initial+br-taken))
+);
+out.appendChild(fz);
 }
 function syncUrlaubJahr() {
   setTimeout(() => {
