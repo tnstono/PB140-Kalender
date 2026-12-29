@@ -69,12 +69,16 @@ let syncing = false;
   function init() {
     if (!$('statYear') || !$('statPrev') || !$('statNext')) return;
 window.addEventListener('urlaubJahrGeaendert', event => {
-  if (busy) return;
+  if (busy || syncing) return;
+
   busy = true;
+  syncing = true;
+
   try {
     move('statYear', 'statPrev', 'statNext', event.detail);
   } finally {
     busy = false;
+    syncing = false;
   }
 });
     const connect = () => {
