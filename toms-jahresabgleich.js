@@ -85,7 +85,7 @@ let syncing = false;
   const source = button.id.startsWith('uv')
     ? 'urlaub'
     : 'statistik';
-
+console.log('Jahresabgleich:', button.id, source);
   setTimeout(() => align(source), 50);
 });
 
@@ -113,9 +113,8 @@ let syncing = false;
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else
-  console.log('Jahresabgleich:', button.id, source);{
-    init();
-  }
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
 })();
