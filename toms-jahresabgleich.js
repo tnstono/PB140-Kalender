@@ -68,7 +68,15 @@ let syncing = false;
 
   function init() {
     if (!$('statYear') || !$('statPrev') || !$('statNext')) return;
-
+window.addEventListener('urlaubJahrGeaendert', event => {
+  if (busy) return;
+  busy = true;
+  try {
+    move('statYear', 'statPrev', 'statNext', event.detail);
+  } finally {
+    busy = false;
+  }
+});
     const connect = () => {
       if (!$('uvYear') || !$('uvPrev') || !$('uvNext') ||
           $('uvYear').dataset.yearSyncReady) return false;
