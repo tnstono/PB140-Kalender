@@ -1,7 +1,7 @@
 
-/* Toms Kalender: Blockeintraege, Version 2
+/* Toms Kalender: Blockeintraege, Version 3
    Kompatibel mit PB140_WEB_V1 und Supabase-Sync v7.
-   Schichtrotation taeglich: nur ausgewaehlte Arbeitstage.
+   Schichtrotation woechentlich nach Kalenderwochen oder taeglich.
    Beim Loeschen bleiben BR-/Freizeitdaten erhalten. */
 (() => {
   'use strict';
@@ -62,10 +62,11 @@
       </label>
 
       <p class="fine">
-        Bei täglicher Schichtfolge beginnt der erste ausgewählte Arbeitstag
-        mit F. Danach folgen M, N und wieder F. Wochenenden werden bei
+        Bei täglicher Schichtfolge beginnt der erste ausgewählte Tag mit F.
+        Danach folgen M, N und wieder F. Bei wöchentlicher Schichtfolge
+        gilt der Wechsel nach Kalenderwochen. Wochenenden werden bei
         aktivierter Auswahl übersprungen. Feiertage werden nicht automatisch
-        ausgelassen. Termine bleiben erhalten. Beim Löschen bleiben
+        ausgelassen. Andere Tagesdaten bleiben erhalten. Beim Löschen bleiben
         BR-Mehrzeit und Freizeitguthaben bestehen.
       </p>
 
@@ -221,6 +222,8 @@
       let skipped = 0;
       let rotationDays = 0;
 
+      const counts = {F: 0, M: 0, N: 0};
+
       for (let i = 0; i < range.span; i++) {
         const d = new Date(range.from.getTime()+i*86400000);
 
@@ -241,8 +244,8 @@
           continue;
         }
 
-        // Die tägliche Rotation zählt jeden ausgewählten Arbeitstag,
-        // auch wenn eine vorhandene Buchung nicht überschrieben wird.
+        // Jeder ausgewaehlte Tag zaehlt fuer die Tagesrotation,
+        // auch wenn eine vorhandene Buchung nicht ueberschrieben wird.
         const currentRotationDay = rotationDays;
         rotationDays++;
 
@@ -262,7 +265,8 @@
         let art = $('blockArt').value;
 
         if (mode === 'rotationWeek') {
-          const weeks = Math.round(
+          // Wechsel immer am Montag einer neuen Kalenderwoche.
+          const weeks = Math.floor(
             (monday(d)-baseMonday)/(7*86400000)
           );
           art = ['F', 'M', 'N'][weeks%3];
@@ -276,6 +280,7 @@
           art
         };
 
+        if (counts[art] !== undefined) counts[art]++;
         changed++;
       }
 
@@ -292,10 +297,15 @@
         ? `${changed} Schichteintragung(en) im Zeitraum ` +
           `${$('blockFrom').value} bis ${$('blockTo').value} entfernen? ` +
           `BR-Mehrzeit und Freizeitguthaben bleiben erhalten.`
-        : `${changed} Tagesbuchungen speichern?` +
-          (skipped
-            ? ` ${skipped} vorhandene Buchungen werden übersprungen.`
-            : '');
+        : `${changed} Tagesbuchungen im Zeitraum ` +
+          `${$('blockFrom').value} bis ${$('blockTo').value} speichern?\n\n` +
+          `Frühschicht: ${counts.F}\n` +
+          `Mittagschicht: ${counts.M}\n` +
+          `Nachtschicht: ${counts.N}\n` +
+          `Übersprungene Buchungen: ${skipped}\n\n` +
+          (overwrite
+            ? 'Vorhandene Buchungen werden überschrieben.'
+            : 'Vorhandene Buchungen bleiben unverändert.');
 
       if (!confirm(prompt)) return;
 
