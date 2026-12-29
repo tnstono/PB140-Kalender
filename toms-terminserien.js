@@ -334,6 +334,7 @@
         let newId = seriesId;
         let cutoff = editing?.cutoff || null;
         let scope = editing?.scope || null;
+       const protectedDates = new Set();
 
         if (editing) {
           const affected = x.termine.filter(t =>
@@ -350,7 +351,10 @@
           )) return;
 
           // Individuell geänderte Termine aus der Serie lösen.
-          exceptions.forEach(detachException);
+          exceptions.forEach(t => {
+  protectedDates.add(t.datum);
+  detachException(t);
+});
 
           // Alte normale Termine des betroffenen Bereichs entfernen.
           x.termine = x.termine.filter(t =>
@@ -380,7 +384,8 @@
         let created = 0;
 
         for (const datum of selected) {
-          if (scope==='future' && datum<cutoff) continue;
+  if (scope==='future' && datum<cutoff) continue;
+  if (protectedDates.has(datum)) continue;
 
           // Einzelne gelöschte Termine nicht wieder anlegen.
           if (isDeletedException(x,newId,datum)) continue;
