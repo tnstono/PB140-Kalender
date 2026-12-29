@@ -114,7 +114,8 @@ let syncing = false;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
+  } else
+  console.log('Jahresabgleich:', button.id, source);{
     init();
   }
 })();
