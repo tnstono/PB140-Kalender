@@ -492,7 +492,7 @@ if(btn.dataset.tab==='yearTab')renderYear();
     });
   }
 
-  setInterval(pruefeTageswechsel, 30000);f
+  setInterval(pruefeTageswechsel, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) pruefeTageswechsel();
   });
