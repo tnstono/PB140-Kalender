@@ -75,17 +75,19 @@ let syncing = false;
 
       $('uvYear').dataset.yearSyncReady = '1';
 
-      for (const id of ['statPrev', 'statNext']) {
-  $(id).addEventListener('click', () => {
-    if (!syncing) setTimeout(() => align('statistik'), 50);
-  });
-}
+      document.addEventListener('click', event => {
+  const button = event.target.closest(
+    '#statPrev, #statNext, #uvPrev, #uvNext'
+  );
 
-for (const id of ['uvPrev', 'uvNext']) {
-  $(id).addEventListener('click', () => {
-    if (!syncing) setTimeout(() => align('urlaub'), 50);
-  });
-}
+  if (!button || syncing) return;
+
+  const source = button.id.startsWith('uv')
+    ? 'urlaub'
+    : 'statistik';
+
+  setTimeout(() => align(source), 50);
+});
 
       document.querySelectorAll(
         '[data-tab="statTab"], [data-tab="urlaubTab"]'
