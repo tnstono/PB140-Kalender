@@ -48,7 +48,7 @@ if(year>2026){
 
     fzStart+=br-taken;
   }
-}[['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=String(n??0).replace('.',',');
+}for(const [id,n] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten?.R35],['uvFS',c.konten?.NF],['uvBS',c.konten?.BS]])$(id).value=String(n??0).replace('.',',');
 $('uvFZ').value=((Number(fzStart)||0)/60).toFixed(2).replace('.',',');
 const entries=Object.entries(d.buchungen).filter(([k])=>k.startsWith(year+'-'));const count=code=>entries.filter(([,b])=>b?.art===code).length;const out=$('uvResult');out.replaceChildren();
 for(const [name,amount,code] of [['Urlaub',(Number(c.anspruch)||0)+(Number(c.uebertrag)||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']])out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(amount-count(code))+' Tage'));
