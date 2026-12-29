@@ -26,7 +26,7 @@ for(const [id,n] of [['uvU',c.anspruch],['uvCarry',c.uebertrag],['uvZA',c.konten
 $('uvFZ').value=((Number(c.freizeitMinuten)||0)/60).toFixed(2).replace('.',',');
 const entries=Object.entries(d.buchungen).filter(([k])=>k.startsWith(year+'-'));const count=code=>entries.filter(([,b])=>b?.art===code).length;const out=$('uvResult');out.replaceChildren();
 for(const [name,amount,code] of [['Urlaub',(Number(c.anspruch)||0)+(Number(c.uebertrag)||0),'U'],['ZA-Tage',Number(c.konten?.R35)||0,'R35'],['Nachtfreischichten FS',Number(c.konten?.NF)||0,'NF'],['Beschäftigungssicherung BS',Number(c.konten?.BS)||0,'BS']])out.append(row(name+' gebucht',count(code)+' Tage'),row(name+' verbleibend',(amount-count(code))+' Tage'));
-const br=entries.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);const taken=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);const initial=Number(c.freizeitMinuten)||0;
+const br=entries.reduce((n,[,b])=>n+(Number(b?.brMinuten)||0),0);const taken=entries.reduce((n,[,b])=>n+(Number(b?.freizeitMinuten)||0),0);const initial=freizeitAnfang(year);
 out.append(row('Freizeit-Anfangsguthaben',decimal(initial)),row('BR-Mehrzeit gutgeschrieben',decimal(br)),row('Freizeit genommen',decimal(taken)),row('Freizeit verbleibend',decimal(initial+br-taken)));
 }
 function syncUrlaubJahr() {
