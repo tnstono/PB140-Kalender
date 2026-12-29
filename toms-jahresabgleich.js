@@ -7,6 +7,7 @@
 
   const $ = id => document.getElementById(id);
   let busy = false;
+let syncing = false;
 
   const currentYear = () => new Date().getFullYear();
 
@@ -33,20 +34,22 @@
   }
 
   function align(source) {
-    if (busy) return;
+  if (busy || syncing) return;
 
-    busy = true;
+  busy = true;
+  syncing = true;
 
-    try {
-      if (source === 'urlaub') {
-        move('statYear', 'statPrev', 'statNext', year('uvYear'));
-      } else {
-        move('uvYear', 'uvPrev', 'uvNext', year('statYear'));
-      }
-    } finally {
-      busy = false;
+  try {
+    if (source === 'urlaub') {
+      move('statYear', 'statPrev', 'statNext', year('uvYear'));
+    } else {
+      move('uvYear', 'uvPrev', 'uvNext', year('statYear'));
     }
+  } finally {
+    busy = false;
+    syncing = false;
   }
+}
 
   function setCurrentYear() {
     if (busy) return;
@@ -73,12 +76,16 @@
       $('uvYear').dataset.yearSyncReady = '1';
 
       for (const id of ['statPrev', 'statNext']) {
-        $(id).addEventListener('click', () => align('statistik'));
-      }
+  $(id).addEventListener('click', () => {
+    if (!syncing) setTimeout(() => align('statistik'), 50);
+  });
+}
 
-      for (const id of ['uvPrev', 'uvNext']) {
-        $(id).addEventListener('click', () => align('urlaub'));
-      }
+for (const id of ['uvPrev', 'uvNext']) {
+  $(id).addEventListener('click', () => {
+    if (!syncing) setTimeout(() => align('urlaub'), 50);
+  });
+}
 
       document.querySelectorAll(
         '[data-tab="statTab"], [data-tab="urlaubTab"]'
