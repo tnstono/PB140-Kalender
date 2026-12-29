@@ -511,55 +511,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const urlaub = document.getElementById('tomsVacation');
   const navigation = document.querySelector('.tabs');
+  const main = document.querySelector('main');
 
-  if (!urlaub || !navigation) return;
+  if (!urlaub || !navigation || !main) return;
 
-  // Eigenen Bereich für Urlaub erstellen
+  // Urlaub in eigenen Bereich verschieben
   const urlaubTab = document.createElement('section');
   urlaubTab.id = 'urlaubTab';
   urlaubTab.className = 'hidden';
 
-  document.querySelector('main').appendChild(urlaubTab);
-
-  // Vorhandene Urlaubsplanung verschieben
+  main.appendChild(urlaubTab);
   urlaubTab.appendChild(urlaub);
 
-  // Neuen Menüknopf erstellen
+  // Menüpunkt Urlaub erstellen
   const urlaubButton = document.createElement('button');
   urlaubButton.type = 'button';
   urlaubButton.textContent = 'Urlaub';
   urlaubButton.dataset.tab = 'urlaubTab';
 
-  // Zwischen Statistik und Sicherung einfügen
   const sicherung = navigation.querySelector(
     '[data-tab="backupTab"]'
   );
 
   navigation.insertBefore(urlaubButton, sicherung);
 
-  // Navigation ergänzen
-  navigation.querySelectorAll('[data-tab]').forEach(button => {
+  // Einheitliche Bereichssteuerung
+  navigation.addEventListener('click', event => {
 
-    button.addEventListener('click', () => {
+    const button = event.target.closest('[data-tab]');
+    if (!button || !navigation.contains(button)) return;
 
-      const istUrlaub = button.dataset.tab === 'urlaubTab';
+    const ziel = button.dataset.tab;
 
-      urlaubTab.classList.toggle('hidden', !istUrlaub);
-
-      if (istUrlaub) {
-        navigation.querySelectorAll('[data-tab]').forEach(b => {
-          b.classList.toggle('active', b === button);
-        });
-
-        urlaubTab.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-
+    // Alle Bereiche ausblenden
+    [
+      'kalenderTab',
+      'yearTab',
+      'statTab',
+      'backupTab',
+      'urlaubTab'
+    ].forEach(id => {
+      const bereich = document.getElementById(id);
+      if (bereich) bereich.classList.add('hidden');
     });
 
-  });
+    // Nur den ausgewählten Bereich anzeigen
+    const aktiv = document.getElementById(ziel);
+    if (aktiv) aktiv.classList.remove('hidden');
+
+  }, true);
 
 });
 </script></body>
