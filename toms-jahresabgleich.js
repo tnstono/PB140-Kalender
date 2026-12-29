@@ -82,6 +82,13 @@ window.addEventListener('urlaubJahrGeaendert', event => {
           $('uvYear').dataset.yearSyncReady) return false;
 
       $('uvYear').dataset.yearSyncReady = '1';
+       for (const id of ['statPrev', 'statNext']) {
+  $(id).addEventListener('click', () => {
+    if (!syncing) {
+      setTimeout(() => align('statistik'), 50);
+    }
+  });
+}
 
       
 
