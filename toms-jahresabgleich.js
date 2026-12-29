@@ -92,11 +92,17 @@ window.addEventListener('urlaubJahrGeaendert', event => {
 
       
 
-      document.querySelectorAll(
-        '[data-tab="statTab"], [data-tab="urlaubTab"]'
-      ).forEach(btn => {
-        btn.addEventListener('click', setCurrentYear);
-      });
+      document.querySelectorAll('[data-tab="statTab"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setTimeout(() => align('statistik'), 50);
+  });
+});
+
+document.querySelectorAll('[data-tab="urlaubTab"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setTimeout(() => align('urlaub'), 50);
+  });
+});
 
       setCurrentYear();
 
