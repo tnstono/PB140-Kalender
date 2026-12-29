@@ -76,17 +76,21 @@ let syncing = false;
       $('uvYear').dataset.yearSyncReady = '1';
 
       document.addEventListener('click', event => {
-  const button = event.target.closest(
+  const button = event.target.closest?.(
     '#statPrev, #statNext, #uvPrev, #uvNext'
   );
 
-  if (!button || syncing) return;
+  if (!button) return;
 
   const source = button.id.startsWith('uv')
     ? 'urlaub'
     : 'statistik';
-console.log('Jahresabgleich:', button.id, source);
-  setTimeout(() => align(source), 50);
+
+  alert('Pfeil erkannt: ' + button.id);
+
+  if (!syncing) {
+    setTimeout(() => align(source), 50);
+  }
 });
 
       document.querySelectorAll(
