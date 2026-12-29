@@ -96,16 +96,17 @@ window.addEventListener('urlaubJahrGeaendert', event => {
 
       
 
-      document.querySelectorAll('[data-tab="statTab"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    setTimeout(() => align('statistik'), 50);
-  });
-});
+      document.addEventListener('click', event => {
+  const button = event.target.closest('[data-tab]');
+  if (!button) return;
 
-document.querySelectorAll('[data-tab="urlaubTab"]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    setTimeout(() => align('urlaub'), 50);
-  });
+  if (button.dataset.tab === 'statTab') {
+    setTimeout(() => align('urlaub'), 100);
+  }
+
+  if (button.dataset.tab === 'urlaubTab') {
+    setTimeout(() => align('statistik'), 100);
+  }
 });
 
       setCurrentYear();
