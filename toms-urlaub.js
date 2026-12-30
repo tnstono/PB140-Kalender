@@ -23,6 +23,7 @@ let year=new Date().getFullYear();
               
 const row=(a,b)=>{const el=document.createElement('div');el.className='uvRow';const l=document.createElement('span'),r=document.createElement('strong');l.textContent=a;r.textContent=b;el.append(l,r);return el};
 function render(){
+   console.log('RENDER FZ:', $('uvFZ')?.value);
   const d=read();
   if(!d){
     $('uvStatus').textContent='Kalenderdaten nicht lesbar. Bitte Sicherung prüfen.';
