@@ -487,7 +487,8 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
   }
 }else{
   data.termine.push(term);
-}persist();clearEdit();render();safeText($('message'),'Termin gespeichert.')};function renderStats() {
+}persist();clearEdit();render();safeText($('message'),'Termin gespeichert.')};
+      function renderStats() {
   safeText($('statYear'), statYear);
 
   let counts = {};
@@ -523,7 +524,12 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     'Gesetzliche Feiertage',
     Object.keys(holidays(statYear)).length + ' Tage'
   );
+  const arbeitstage =
+    (counts['F'] || 0) +
+    (counts['M'] || 0) +
+    (counts['N'] || 0);
 
+  add('Arbeitstage insgesamt', arbeitstage + ' Tage');
   for (let [art, name] of [
     ['F', 'Frühschichten'],
     ['M', 'Mittagschichten'],
