@@ -62,9 +62,14 @@ style.textContent=`
   padding:12px 10px;
   margin:5px 0;
   background:#dcefe2;
+  color:#175b37;
   border:1px solid #b8d5c1;
   border-radius:8px;
   font-size:14px;
+}
+
+#tomsVacation .uvRow span{
+  color:#175b37;
 }
 
 #tomsVacation .uvRow strong{
