@@ -137,6 +137,15 @@ body {
     position: relative;
     z-index: 1;
 }
+/* Angekllickten Tag hervorheben */
+.day.selected{
+    outline:3px solid #1976d2;
+    outline-offset:-3px;
+    background:#dceeff;
+    box-shadow:0 2px 7px #1976d255;
+    position:relative;
+    z-index:2;
+}
 
     
 </style>
@@ -391,7 +400,7 @@ $('yearNext').onclick = () => {
   overviewYear++;
   renderYear();
 };
-function render(){safeText($('monthLabel'),new Date(year,month,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}));let days=$('days');days.replaceChildren();let first=(new Date(year,month,1).getDay()+6)%7,n=new Date(year,month+1,0).getDate(),hs=holidays(year);for(let i=0;i<first;i++){let s=document.createElement('span');days.append(s)}for(let d=1;d<=n;d++){let k=key(year,month+1,d),b=document.createElement('button');b.type='button';b.className='day';b.dataset.art=data.buchungen[k]?.art||'';if(hs[k])b.classList.add('holiday');if([0,6].includes(new Date(year,month,d).getDay()))b.classList.add('weekend');const heute = new Date();
+function render(){safeText($('monthLabel'),new Date(year,month,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}));let days=$('days');days.replaceChildren();let first=(new Date(year,month,1).getDay()+6)%7,n=new Date(year,month+1,0).getDate(),hs=holidays(year);for(let i=0;i<first;i++){let s=document.createElement('span');days.append(s)}for(let d=1;d<=n;d++){let k=key(year,month+1,d),b=document.createElement('button');b.type='button';b.className='day';b.dataset.art=data.buchungen[k]?.art||'';if(hs[k])b.classList.add('holiday');if([0,6].includes(new Date(year,month,d).getDay()))b.classList.add('weekend');if(k===selectedKey())b.classList.add('selected');const heute = new Date();
 const heuteKey = key(
     heute.getFullYear(),
     heute.getMonth() + 1,
