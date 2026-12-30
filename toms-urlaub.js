@@ -18,7 +18,63 @@ box.innerHTML=`<h2>Urlaubsplanung und Freizeitkonto</h2><div class="row"><button
 <label for="uvFZ">Freizeit-Anfangsguthaben FZ (Dezimalstunden)</label><input id="uvFZ" type="text" inputmode="decimal" placeholder="40,00">
 </div><div id="uvResult" aria-live="polite"></div><button type="button" class="primary" id="uvSave">Jahreskonten speichern</button>
 <p class="fine">BR-Mehrzeit und Freizeit genommen werden aus den Tagesbuchungen (HH:MM) übernommen und als Dezimalstunden angezeigt. Freizeitrest = Anfangsguthaben + BR-Mehrzeit − Freizeit genommen. Die Eingabe der Tagesbuchungen bleibt unverändert.</p><p id="uvStatus" class="muted" role="status" aria-live="polite"></p>`;
-const style=document.createElement('style');style.textContent='#tomsVacation,#tomsVacation *{box-sizing:border-box}#tomsVacation .uvFields{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:12px 0}#tomsVacation input{display:block;width:100%;max-width:100%;min-width:0}#tomsVacation .uvRow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border,#ddd)}#tomsVacation .uvRow strong{text-align:right}';document.head.append(style);$('statTab').append(box);
+const style=document.createElement('style');
+style.textContent=`
+#tomsVacation,
+#tomsVacation *{
+  box-sizing:border-box;
+}
+
+#tomsVacation{
+  background:#175b37;
+  padding:10px;
+  border-radius:10px;
+}
+
+#tomsVacation h2{
+  background:#398653;
+  color:#ffffff;
+  padding:10px 12px;
+  border-radius:8px;
+  font-size:17px;
+}
+
+#tomsVacation .uvFields{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  margin:12px 0;
+  color:#ffffff;
+}
+
+#tomsVacation input{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  background:#ffffff;
+}
+
+#tomsVacation .uvRow{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 10px;
+  margin:5px 0;
+  background:#dcefe2;
+  border:1px solid #b8d5c1;
+  border-radius:8px;
+  font-size:14px;
+}
+
+#tomsVacation .uvRow strong{
+  text-align:right;
+  color:#175b37;
+  font-weight:800;
+}
+`;
+document.head.append(style);
+$('statTab').append(box);
 let year=new Date().getFullYear();
               
 const row=(a,b)=>{const el=document.createElement('div');el.className='uvRow';const l=document.createElement('span'),r=document.createElement('strong');l.textContent=a;r.textContent=b;el.append(l,r);return el};
