@@ -552,7 +552,35 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     'Freizeit genommen',
     (fr / 60).toFixed(2).replace('.', ',') + ' Std.'
   );
+  const urlaub = data.einstellungen?.urlaub || {};
 
+  function freizeitAnfang(jahr) {
+    if (jahr <= 2026) {
+      return Number(urlaub[jahr]?.freizeitMinuten) || 0;
+    }
+
+    const vorher = jahr - 1;
+    const anfang = freizeitAnfang(vorher);
+
+    let brVorjahr = 0;
+    let frVorjahr = 0;
+
+    for (const [k, b] of Object.entries(data.buchungen)) {
+      if (!k.startsWith(vorher + '-')) continue;
+
+      brVorjahr += Number(b.brMinuten) || 0;
+      frVorjahr += Number(b.freizeitMinuten) || 0;
+    }
+
+    return anfang + brVorjahr - frVorjahr;
+  }
+
+  const freizeitRest = freizeitAnfang(statYear) + br - fr;
+
+  add(
+    'Freizeit verbleibend',
+    (freizeitRest / 60).toFixed(2).replace('.', ',') + ' Std.'
+  );
   for (let c of [
     'BR',
     'GBR',
