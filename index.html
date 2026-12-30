@@ -551,12 +551,17 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
   const section = name => {
     const heading = document.createElement('h3');
 
-    const colors = {
-      'Arbeitstage': ['#e5f2e9', '#175b37'],
-      'Abwesenheiten': ['#fff0df', '#99520b'],
-      'Freizeitkonto': ['#e5efff', '#245b9b'],
-      'Termine': ['#eeeeee', '#505050']
-    };
+    heading.textContent = name;
+    heading.style.margin = '18px 0 8px';
+    heading.style.padding = '10px 12px';
+    heading.style.fontSize = '15px';
+    heading.style.fontWeight = '700';
+    heading.style.background = '#398653';
+    heading.style.color = '#ffffff';
+    heading.style.borderRadius = '8px';
+
+    stats.append(heading);
+  };
 
     const color = colors[name] || ['#eeeeee', '#505050'];
 
