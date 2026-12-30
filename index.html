@@ -280,11 +280,12 @@ body {
 <style>
 /* Version 14: Navigation dauerhaft unten anzeigen */
 .tabs {
-    position: fixed;
+    position: fixed !important;
     left: 0;
     right: 0;
-    bottom: 0;
-    z-index: 1000;
+    bottom: 0 !important;
+    top: auto !important;
+    z-index: 99999;
     display: flex;
     gap: 6px;
     justify-content: space-around;
