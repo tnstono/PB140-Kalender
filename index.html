@@ -548,7 +548,7 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     row.append(a, b);
     stats.append(row);
   };
-  const section = name => {
+    const section = name => {
     const heading = document.createElement('h3');
 
     heading.textContent = name;
@@ -563,19 +563,6 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     stats.append(heading);
   };
 
-    const color = colors[name] || ['#eeeeee', '#505050'];
-
-    heading.textContent = name;
-    heading.style.margin = '18px 0 8px';
-    heading.style.padding = '9px 12px';
-    heading.style.fontSize = '15px';
-    heading.style.fontWeight = '700';
-    heading.style.background = color[0];
-    heading.style.color = color[1];
-    heading.style.borderRadius = '8px';
-
-    stats.append(heading);
-  };
   section('Arbeitstage');
 
   add(
