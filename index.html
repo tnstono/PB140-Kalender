@@ -542,21 +542,39 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     row.append(a, b);
     stats.append(row);
   };
+  const section = name => {
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    heading.style.margin = '18px 0 6px';
+    heading.style.fontSize = '15px';
+    heading.style.color = '#175b37';
+    stats.append(heading);
+  };
+  section('Arbeitstage');
 
   add(
     'Gesetzliche Feiertage',
     Object.keys(holidays(statYear)).length + ' Tage'
   );
+
   const arbeitstage =
     (counts['F'] || 0) +
     (counts['M'] || 0) +
     (counts['N'] || 0);
 
   add('Arbeitstage insgesamt', arbeitstage + ' Tage');
+
   for (let [art, name] of [
     ['F', 'Frühschichten'],
     ['M', 'Mittagschichten'],
-    ['N', 'Nachtschichten'],
+    ['N', 'Nachtschichten']
+  ]) {
+    add(name, (counts[art] || 0) + ' Tage');
+  }
+
+  section('Abwesenheiten');
+
+  for (let [art, name] of [
     ['U', 'Urlaub'],
     ['NF', 'Nachtfreischichten (FS)'],
     ['R35', 'ZA-Tage'],
@@ -565,7 +583,7 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
   ]) {
     add(name, (counts[art] || 0) + ' Tage');
   }
-
+  section('Freizeitkonto');
   add(
     'BR-Mehrzeit',
     (br / 60).toFixed(2).replace('.', ',') + ' Std.'
@@ -604,6 +622,7 @@ div.dataset.termId=t.id; div.dataset.termId=t.id; div.dataset.termId=t.id; div.d
     'Freizeit verbleibend',
     (freizeitRest / 60).toFixed(2).replace('.', ',') + ' Std.'
   );
+    section('Termine');        
   for (let c of [
     'BR',
     'GBR',
