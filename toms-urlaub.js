@@ -4,7 +4,7 @@
 (()=>{'use strict';
 const KEY='PB140_WEB_V1', $=id=>document.getElementById(id);
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&typeof d==='object'&&d.buchungen&&typeof d.buchungen==='object'?d:null}catch{return null}};
-const decimal=n=>(n/60).toFixed(2).replace('.',',')+' Std.';
+const decimal=n=>(n/60).toFixed(3).replace('.',',')+' Std.';
 const parseNum=(value,max,half=false)=>{const s=String(value).trim().replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=max&&(!half||Number.isInteger(n*2))?n:null};
 function init(){if($('tomsVacation')||!$('statTab'))return;
 const box=document.createElement('div');box.id='tomsVacation';box.className='card';
