@@ -319,13 +319,15 @@ main {
 </section>
 <section id="statTab" class="hidden"><div class="card"><h2>Jahresstatistik</h2><div class="row"><button id="statPrev">◀</button><strong id="statYear"></strong><button id="statNext">▶</button></div><div id="stats"></div></div></section>
 <section id="backupTab" class="hidden"><div class="card"><h2>Datensicherung und Export</h2><p>Die Daten werden zunächst <strong>nur in diesem Browser auf diesem Gerät</strong> gespeichert. Es gibt noch keine iCloud-Synchronisierung.</p><div class="row"><button class="primary" id="jsonExport">JSON-Sicherung herunterladen</button><button id="csvExport">CSV für Excel herunterladen</button></div><h3>JSON-Sicherung importieren</h3><input id="jsonImport" type="file" accept=".json,application/json"><p class="fine">Ein Import ersetzt Buchungen, Termine und gespeicherte Einstellungen in dieser Web-App. Erstelle vorher eine Sicherung. SwiftUI-Backups mit den Feldern buchungen, termine und einstellungen können eingelesen werden.</p><p id="backupStatus" role="status" aria-live="polite"></p><h3>Hinweise</h3><p class="fine">Safari kann lokale Daten bei Website-Datenbereinigung verlieren. Sichere regelmäßig JSON auf dem QNAP oder in Dateien. Diese einzelne HTML-Datei ist eine Offline-Testversion; für geräteübergreifende Synchronisierung benötigen wir später einen sicheren, dauerhaft erreichbaren Dienst.</p></div></section>
-</main><nav class="tabs" aria-label="Bereiche">
-  <button class="active" data-tab="kalenderTab">📅 Kalender</button>
-  <button data-tab="yearTab">🗓️ Jahr</button>
-  <button data-tab="statTab">📊 Statistik</button>
-  <button data-tab="urlaubTab">🌴 Urlaub</button>
-  <button data-tab="backupTab">💾 Sicherung</button>
-</nav><script>
+</main>
+<nav class="tabs" aria-label="Bereiche">
+  <button class="active" data-tab="kalenderTab">Kalender</button>
+  <button data-tab="yearTab">Jahr</button>
+  <button data-tab="statTab">Statistik</button>
+  <button data-tab="urlaubTab">Urlaub</button>
+  <button data-tab="backupTab">Sicherung</button>
+</nav>
+    <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),storeKey='PB140_WEB_V1';let data={buchungen:{},termine:[],einstellungen:{}},selected=new Date(),year=new Date().getFullYear(),month=new Date().getMonth()
 ,editId=null,statYear=2027;try{const saved=JSON.parse(localStorage.getItem(storeKey)||'null');if(saved&&typeof saved==='object'){data.buchungen=saved.buchungen||{};data.termine=Array.isArray(saved.termine)?saved.termine:[];data.einstellungen=saved.einstellungen||{}}}catch(e){alert('Gespeicherte Daten konnten nicht geladen werden. Bitte erst eine Sicherung prüfen.')}const key=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,selectedKey=()=>key(selected.getFullYear(),selected.getMonth()+1,selected.getDate()),persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(data));return true}catch(e){alert('Speichern fehlgeschlagen: '+e.message);return false}},fmt=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}),minutes=s=>{if(!/^\d{1,2}:\d{2}$/.test(s))return null;let [h,m]=s.split(':').map(Number);return h<=24&&m<60&&(h!==24||m===0)?h*60+m:null},clock=n=>`${String(Math.floor((n||0)/60)).padStart(2,'0')}:${String((n||0)%60).padStart(2,'0')}`;function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7)%7,m=Math.floor((a+11*h+22*l)/451),v=h+l-7*m+114;return new Date(Date.UTC(y,Math.floor(v/31)-1,v%31+1))}function holidays(y){let o={};const put=(m,d,n)=>o[key(y,m,d)]=n;[[1,1,'Neujahr'],[5,1,'Tag der Arbeit'],[8,15,'Mariä Himmelfahrt'],[10,3,'Tag der Deutschen Einheit'],[11,1,'Allerheiligen'],[12,25,'1. Weihnachtstag'],[12,26,'2. Weihnachtstag']].forEach(x=>put(...x));let e=easter(y);[[-2,'Karfreitag'],[1,'Ostermontag'],[39,'Christi Himmelfahrt'],[50,'Pfingstmontag'],[60,'Fronleichnam']].forEach(([n,label])=>{let d=new Date(e);d.setUTCDate(d.getUTCDate()+n);put(d.getUTCMonth()+1,d.getUTCDate(),label)});return o}function safeText(el,t){el.textContent=t}let overviewYear = year;
 
